@@ -1,0 +1,38 @@
+# TOI Histoires
+
+Skill Claude en français, par **JC DIGITAL**. Il fabrique des histoires animées complètes pour YouTube, où le spectateur (« tu ») est le héros.
+
+![Miniature](images/miniature.jpg)
+
+▶️ [Voir la vidéo de démo (20 secondes)](images/demo.mp4)
+
+## Ce que le skill fait
+
+- Idées, script et histoire dans tous les genres : comédie, horreur, émotion, suspense, action, amour
+- Voix rapide : les silences sont coupés automatiquement
+- Personnages dessinés dans des décors 3D, musique et bruitages
+- Vidéo MP4 finie en 16:9
+- 2 invites 4K à copier pour créer la miniature dans ChatGPT ou Gemini
+- Titre, description et mots-clés
+
+## Les personnages
+
+Au lancement, tu choisis : **blancs** (par défaut), **africains** ou **variés**.
+
+![Personnages](images/personnages.jpg)
+
+## Les décors
+
+Cuisine, salon, chambre, classe, épicerie, rue et terrain.
+
+![Décors](images/decors.jpg)
+
+## Installation
+
+Le fichier du skill arrive bientôt dans ce dépôt.
+
+## Utilisation
+
+Le skill pose quelques questions simples (sujet, durée, genre, personnages), donne le script, puis attend ta voix off en un seul MP3. Tu peux aussi prendre la voix de brouillon gratuite. Ensuite, il va jusqu'à la vidéo finie.
+
+Pour une nouvelle histoire, écris **NOUVEAU**.
