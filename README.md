@@ -29,10 +29,26 @@ Cuisine, salon, chambre, classe, épicerie, rue et terrain.
 
 ## Installation
 
-Le fichier du skill arrive bientôt dans ce dépôt.
+1. Télécharge le fichier [`toi-histoires.skill`](toi-histoires.skill).
+2. Dans Claude, ouvre la partie Skills et ajoute ce fichier.
+3. Écris par exemple : « Fais une vidéo TOI Histoires de 1 minute ».
+
+L'exécution de code doit être activée. Au premier lancement, le skill télécharge environ 330 Mo (la voix de brouillon). Compte environ 20 minutes de calcul par minute de vidéo en 1080p.
 
 ## Utilisation
 
 Le skill pose quelques questions simples (sujet, durée, genre, personnages), donne le script, puis attend ta voix off en un seul MP3. Tu peux aussi prendre la voix de brouillon gratuite. Ensuite, il va jusqu'à la vidéo finie.
 
 Pour une nouvelle histoire, écris **NOUVEAU**.
+
+## Contenu
+
+| Dossier | Rôle |
+|---|---|
+| `toi-histoires/` | le skill lisible, fichier par fichier |
+| `toi-histoires.skill` | le même skill, prêt à installer |
+| `images/` | démo, miniature et personnages |
+
+## Sources et licences
+
+Voir [`toi-histoires/LICENCES.md`](toi-histoires/LICENCES.md).
