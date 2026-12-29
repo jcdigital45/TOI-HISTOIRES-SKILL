@@ -58,7 +58,7 @@ class Stage:
         for p in people:
             p.texbase=len(s.at.info);[s.at.add(q,0) for q in p.tex]
         s.at.done();f=np.zeros((n,8),'f4');f[:,:3]=z['col'];f[:,3]=z['em'];f[:,4]=t;fl=np.cross(pos[:,1]-pos[:,0],pos[:,2]-pos[:,0]);fl/=np.linalg.norm(fl,axis=1,keepdims=True)+1e-12;c=z['col'];ce=pos.mean(1);ground=(fl[:,2]>.9)&(pos[:,:,2].max(1)<.2)&np.isin(t,[TEX.index(q) for q in('asphalt','paver','concrete')]+[i for i,q in enumerate(names) if q in('bitume','dalles')]);f[ground,5]=6
-        leaf=(t==0)&(c[:,1]>c[:,0]*1.25)&(c[:,1]>c[:,2]*1.6)&(np.linalg.norm(pos.max(1)-pos.min(1),axis=1)<.4)&(pos[:,:,2].min(1)>1.);f[leaf,5]=7;hot=f[:,3]>10;f[hot,3]=1.;f[hot,:3]=(1.35,.80,.34);s.f0=f;s.n0=n
+        leaf=(t==0)&(c[:,1]>c[:,0]*1.25)&(c[:,1]>c[:,2]*1.6)&(np.linalg.norm(pos.max(1)-pos.min(1),axis=1)<.4)&(pos[:,:,2].min(1)>1.);f[leaf,5]=7;POLI=[i for i,q in enumerate(names) if q in art.POLIS];s.poli=(fl[:,2]>.9)&(pos[:,:,2].max(1)<.03)&(pos[:,:,2].min(1)>-.12)&np.isin(t,POLI);f[s.poli,5]=8;s.poli=bool(s.poli.any());f[np.isin(t,[i for i,q in enumerate(names) if q in art.METAUX]),5]=9;hot=f[:,3]>10;f[hot,3]=1.;f[hot,:3]=(1.35,.80,.34);s.f0=f;s.n0=n
         r=np.random.default_rng(3);y=np.zeros((512,512));a=1.
         for o in range(6):g=r.random((4<<o,4<<o));y+=a*cv2.resize(np.tile(g,(3,3)),(1536,1536),interpolation=cv2.INTER_CUBIC)[512:1024,512:1024];a*=.55
         y=(y-y.min())/(y.max()-y.min());s.pud=f4(y);s.lm={};s.cache={}
@@ -116,8 +116,8 @@ class Stage:
         def go(W,H,C,mirror,refl):
             rgb=np.empty((H,W,3),'f4'); dep=np.empty((H,W),'f4'); nr=np.empty((H,W,4),'i1'); S=Scene(ptr(s.v0),ptr(s.f0),ptr(v1),ptr(f1),s.n0,len(v1),ptr(s.at.a),ptr(s.at.tw),ptr(lm0),ptr(lm1),lm0.shape[0],ptr(C['M']),ptr(C['K']),ptr(C['eye']),W,H,ptr(rgb),ptr(dep),ptr(nr),ptr(sky),sky.shape[1],sky.shape[0],ptr(La),len(Ls),ctypes.cast(mp,vp),ptr(A['amb']),ptr(A['fog']),ptr(A['shade']),ptr(A['lmk']),ptr(refl),refl.shape[1] if refl is not None else 0,refl.shape[0] if refl is not None else 0,ptr(s.pud),512,ptr(wet),mirror,None,0,threads); Lb.cine(ctypes.byref(S)); return rgb,dep,nr,S
         W,H=C['W'],C['H']; refl=None
-        if look.get('wet',0)>0 and wet_refl:
-            w,h=W//4,H//4; k=w/W; Cm=dict(M=C['M'].copy(),K=C['K'].copy(),eye=C['eye']); Cm['M'][:2]*=k; Cm['K'][:,1:]/=k; refl=go(w,h,Cm,1,None)[0]
+        if (look.get('wet',0)>0 or s.poli) and wet_refl:
+            d_=2 if s.poli else 4; w,h=W//d_,H//d_; k=w/W; Cm=dict(M=C['M'].copy(),K=C['K'].copy(),eye=C['eye']); Cm['M'][:2]*=k; Cm['K'][:,1:]/=k; refl=go(w,h,Cm,1,None)[0]
         rgb,dep,nr,S=go(W,H,C,0,refl)
         if look.get('ink',.6)>0: Lb.ink(ptr(dep),ptr(nr),W,H,max(1,round(W/2300)),cf(look.get('ink',.6)),ptr(rgb))
         if vol and look.get('dens',0)>0:

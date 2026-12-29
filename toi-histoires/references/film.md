@@ -26,19 +26,21 @@ Axes : x vers la droite, y s'éloigne de la caméra habituelle, z vers le haut, 
 **Changer la taille d'une personne** (rapetisser, géant) : `s.T['toi'].size=.13` au début de chaque plan. Sur un tapis, monte ses pieds (`z=.045`) ; ailleurs, un tout petit personnage se met à `z=.012`.
 
 ## Toon (une personne)
-`Toon(nom, size=1, head=1, wide=1, skin=None, hair, hair_col, top, top_col, trim, inner, bottom, bottom_col, shoe, shoe_col, pattern, pat_col, lash, moustache, moustache_col, barbe, lunettes, chapeau, chapeau_col, acc, age, badge)`
+`Toon(nom, size=1, head=1, wide=1, skin=None, hair, hair_col, top, top_col, trim, inner, bottom, bottom_col, shoe, shoe_col, soulier, cou, revers, pattern, pat_col, lash, moustache, moustache_col, barbe, lunettes, chapeau, chapeau_col, acc, age, badge)`
 
 | Option | Valeurs |
 |---|---|
 | size | .66 petit enfant, .80 enfant, .92 ado, 1 adulte, 1.08 grand |
 | hair | meche (le héros), frise, afro, fade, court, bol, herisse, bob, long, chignon, queue, tresses, chauve, side |
-| top | hoodie, tshirt, chemise, veste, costume, manteau, pull, maillot, ecole, boubou, tunique, pagne (ensemble long), robe |
-| bottom | jean, costume, pyjama, bouffant, ample, short, jupe |
+| top | **blazer, costume, robe** (luxe), manteau, chemise, veste, hoodie, tshirt, pull, maillot, ecole, boubou, tunique, pagne (ensemble long) |
+| bottom | costume (pantalon de tailleur), soiree (robe longue), jupe, pyjama, bouffant, ample, jean, short |
+| soulier | basket (blanc et or, par défaut), cuir (soulier verni), talon (escarpin) ; `shoe` = sa couleur |
+| cou | cravate, papillon, ouvert, roule (col roulé) : avec costume ou blazer ; `revers` = couleur des revers |
 | pattern | carreaux, rayures, rayures_verticales, bande, pois, fleurs |
 | chapeau | calot, turban (aussi foulard de tête), casquette, bonnet, casque, chapeau |
 | moustache / barbe | petite, grande / petite, longue |
 | lunettes | une couleur, ou None |
-| acc | tuple : bracelets, montre, sac, foulard, medal, badge, tablier, chaussettes, fleurs, ruban |
+| acc | tuple : montre (or), collier (or), perles, boucles (d'oreilles), bracelets, sac, foulard, medal, badge, tablier, chaussettes, fleurs, ruban |
 | age | jeune, vieux |
 
 `inner` = chemise sous une veste. `trim` = bordures et cordons. `lash=True` = cils.

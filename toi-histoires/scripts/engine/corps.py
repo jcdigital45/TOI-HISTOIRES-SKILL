@@ -41,8 +41,30 @@ def enveloppe(D):
             h.append(v)
         H+=h[:-1]
     return H
+OR_=(.90,.68,.22)
+def soulier(s,p,T,sd):
+    """soulier verni ('cuir') ou escarpin a talon ('talon') : cuir brillant, detail dore"""
+    c=p.c;J,Sk,k=T['J'],T['Sk'],T['J']['k'];e=J['l'+sd][2];f=nz(J['t'+sd]);u=nz(J['u'+sd]);r=np.cross(f,u);g=e-u*.085*k;at=lambda a,b,z:g+(f*a+r*b+u*z)*k;P=lambda a,z,b=0.:A2(T['P'](at(a,b,z)))
+    dq=lambda a,z,R,b=0.:(*T['P'](at(a,b,z)),R*Sk);lw0=p.lw;p.lw=min(lw0,.0125*Sk);col=s.shc;vue=T['rv'](f);talon=s.soulier=='talon'
+    if talon:
+        for w,co in((.026*Sk+p.lw*1.6,p.ink),(.022*Sk,OR_)):p.line([P(-.052,.070),P(-.058,.0)],w,co,1,False)
+        peau=enveloppe([dq(-.030,.098,.034),dq(.030,.080,.034),dq(.075,.052,.032)]);trace(c,peau);c.set_source_rgb(*s.sk);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(p.lw*.8);c.stroke();F=[dq(.062,.038,.036),dq(.112,.030,.036),dq(.160,.022,.018)];B=[dq(-.050,.088,.034),dq(-.040,.062,.030),dq(.065,.024,.022)]
+        for D_ in(B,F):
+            q=enveloppe(D_);trace(c,q);c.set_source_rgb(*p.ink);c.set_line_width(p.lw*2);c.stroke()
+        for D_ in(B,F):q=enveloppe(D_);trace(c,q);c.set_source_rgb(*col);c.fill()
+        b=P(.118,.046)-np.array([.010,.004])*Sk;p.ell(*b,.020*Sk,.009*Sk,lt(col,.75),0,-.2,.85)
+    else:
+        sem=enveloppe([dq(-.050,.030,.040),dq(.060,.030,.044),dq(.135,.026,.036)]);trace(c,sem);c.set_source_rgb(*p.ink);c.set_line_width(p.lw*2);c.stroke();trace(c,sem);c.set_source_rgb(*dk(col,.6));c.fill()
+        q=enveloppe([dq(-.048,.058,.040),dq(.050,.052,.044),dq(.132,.042,.036),dq(-.020,.098,.044)]);trace(c,q);c.set_source_rgb(*col);c.fill_preserve();c.save();c.clip_preserve();c.new_path();x=[v[0] for v in q];y=[v[1] for v in q]
+        c.rectangle(max(x)-(max(x)-min(x))*.24,min(y),Sk,Sk);c.set_source_rgba(*dk(col,.7),.35);c.fill()
+        b=A2([min(x)+(max(x)-min(x))*(.62 if vue[0]>.25 else .30 if vue[0]<-.25 else .42),min(y)+(max(y)-min(y))*.60]);p.ell(*b,.034*Sk,.012*Sk,(1,1,1),0,-.25,.55)
+        c.restore();trace(c,q);c.set_source_rgb(*p.ink);c.set_line_width(p.lw);c.stroke()
+        if vue[2]>-.35:                                                 # mors dore sur le cou-de-pied
+            A,B=[P(.066,.100,o) for o in(-.030,.030)] if abs(vue[0])<.8 else (P(.045,.100),P(.085,.080));p.line([A,B],.018*Sk+p.lw,p.ink,1,False);p.line([A,B],.018*Sk,OR_,1,False)
+    p.lw=lw0
 def chaussure(s,p,T,sd):
     """basket en volume : semelle epaisse, bout rond, lacets ; juste sous tous les angles"""
+    if s.soulier!='basket':return soulier(s,p,T,sd)
     c=p.c;J,Sk,k=T['J'],T['Sk'],T['J']['k'];e=J['l'+sd][2];f=nz(J['t'+sd]);u=nz(J['u'+sd]);r=np.cross(f,u);g=e-u*.085*k;at=lambda a,b,z:g+(f*a+r*b+u*z)*k
     dq=lambda a,z,R,b=0.:(*T['P'](at(a,b,z)),R*Sk);sem=[dq(-.045,.044,.046),dq(.055,.050,.053,.006 if sd=='R' else -.006),dq(.122,.044,.047)];haut=[dq(-.045,.072,.044),dq(.055,.070,.050),dq(.114,.062,.044),dq(-.018,.112,.052)];lw0=p.lw;p.lw=min(lw0,.0135*Sk)
     vue=T['rv'](f);dev=vue[2]>-.25;q=enveloppe(sem);trace(c,q);c.set_source_rgb(*p.ink);c.set_line_width(p.lw*2);c.stroke();trace(c,q);c.set_source_rgb(*mixc(s.sh2,(1,1,1),.12));c.fill()
@@ -63,7 +85,7 @@ class Corps:
         J,P,Sk=T['J'],T['P'],T['Sk'];a,b,e=[P(v) for v in J['l'+sd]];kind=s.bottom;col=s.bot;W=s.wide**.5;c=p.c;fx=T['rv'](nz(J['t'+sd]))[0];up=nz(b-e);chaussure(s,p,T,sd);L=np.linalg.norm(a-b)+np.linalg.norm(b-e);pl=1-np.linalg.norm(a-e)/max(L,1e-6)
         # decalage : cuisse vers l'avant, mollet vers l'arriere (profil) ; legere courbe vers l'exterieur (face)
         ex=fx*.020;ext=(1 if sd=='R' else -1)*(1-abs(fx))*.007*(-1 if T['back'] else 1)*(1);d0=nz(e-a);sN=1 if -d0[1]<0 else -1;dec=[(0,0),(.25,(ex+ext)*sN),(.5,ex*.5*sN),(.74,(-ex+ext)*sN),(1,0)]
-        if kind in('short','jupe','robe'):
+        if kind in('short','jupe','robe','soiree'):
             M=membre(p,courbe(a,b,e+up*.0),[(0,.130*W),(.28,.122*W),(.47,.092),(.56,.090),(.72,.102),(.92,.068),(1,.066)],s.sk,Sk,dec,(True,False),.55,.3)
             if pl<.03 and not T['back']:q=M['P'][12];n=M['N'][12];pli(p,q-n*.022*Sk,q+n*.022*Sk,.008*Sk,.006*Sk,s.sk,.45)
             if 'chaussettes' in s.acc:i=19;membre(p,M['P'][i:],[(0,.104),(.25,.098),(1,.078)],(1,1,1),Sk,None,(False,False),.5,0);q,n,w=M['P'][i+1],M['N'][i+1],.045*Sk;p.line([q-n*w,q+n*w],.014*Sk,s.col if s.top=='maillot' else s.sh2)
@@ -89,8 +111,8 @@ class Corps:
     def tor(s,T,bot=None,w=1.,dw=0.):
         """contour du haut : epaules tombantes, taille, hanches ; poitrine et dos de profil"""
         Sk,ch,hp,ax,nn,y=T['Sk'],T['ch'],T['hp'],T['ax'],T['nn'],T['yaw'];cs,sn=abs(math.cos(y)),abs(math.sin(y));dr=math.sin(y)>0;K=s.top
-        lng={'hoodie':.050,'veste':.05,'costume':.10,'boubou':.30,'tunique':.27,'robe':.20,'pagne':.02,'tshirt':.04,'chemise':.045,'ecole':.0,'maillot':.045,'manteau':.34,'pull':.05}.get(K,.03) if bot is None else bot
-        t=ch-ax*.030*Sk;b=hp+ax*lng*Sk;fl=.22*max(0,lng-.05)+(.035 if K=='robe' else 0)+dw;fe=s.lash;serre=K in('hoodie','pull','maillot','veste')
+        lng={'hoodie':.050,'veste':.05,'costume':.10,'blazer':.09,'boubou':.30,'tunique':.27,'robe':.20,'pagne':.02,'tshirt':.04,'chemise':.045,'ecole':.0,'maillot':.045,'manteau':.34,'pull':.05}.get(K,.03) if bot is None else bot
+        gala=s.bottom=='soiree';lng=-.045 if gala and bot is None else lng;t=ch-ax*.030*Sk;b=hp+ax*lng*Sk;fl=.22*max(0,lng-.05)+(.035 if K=='robe' and not gala else 0)-(.022 if gala else 0)+dw;fe=s.lash;serre=K in('hoodie','pull','maillot','veste')
         NV=[(.0,.100,.062,.075),(.055,.158,.080,.100),(.14,.186,.108,.122),(.32,.186 if fe else .192,.134 if not fe else .142,.116),(.62,(.164 if fe else .180),.120,.092),(.86,.194+fl*.7,.134+fl*.5,.116+fl*.5),(.945,.196+fl*.95,.134+fl*.7,.120+fl*.7),(1.,(.176 if serre else .194)+fl,(.118 if serre else .130)+fl*.75,(.106 if serre else .116)+fl*.75)]
         R,G=[],[]
         for v,f,av,ar in NV:
@@ -124,12 +146,13 @@ class Corps:
             else:p.line([b_-N*lw*.95-t*.022*Sk,b_-t*.010*Sk,b_+N*lw*.95-t*.022*Sk],p.lw*.5,dk(col,.6),.7)
             pli(p,m['l'][7],m['P'][4],-1.*q_,.8*q_,col,.45);pli(p,m['r'][8],m['P'][6],1.*q_,.8*q_,col,.45)
         else:
-            serre=s.top in('hoodie','pull','veste','maillot');membre(p,np.linspace(w-d*.05*Sk,w+d*.004*Sk,6),[(0,.070),(1,.064)],s.sk,Sk,None,(False,True),.4,0);pres=T['rv'](J['a'+sd][2]-J['a'+sd][1])[2]>.07*J['k'] or np.linalg.norm(w-e)<.10*Sk;pres or main(.064*Sk);f=w-d*(.030 if serre else .012)*Sk;am={'boubou':1.12,'costume':.96}.get(s.top,1.)*W
+            serre=s.top in('hoodie','pull','veste','maillot');membre(p,np.linspace(w-d*.05*Sk,w+d*.004*Sk,6),[(0,.070),(1,.064)],s.sk,Sk,None,(False,True),.4,0);pres=T['rv'](J['a'+sd][2]-J['a'+sd][1])[2]>.07*J['k'] or np.linalg.norm(w-e)<.10*Sk;pres or main(.064*Sk);f=w-d*(.030 if serre else .012)*Sk;am={'boubou':1.12,'costume':.96,'blazer':.98}.get(s.top,1.)*W
             ks=[(0,.138*W),(.20,.138*am),(.46,.122*am),(.60,.126*am),(.80,.132*am),(.92,.137*am),(1,.106*am)] if serre else [(0,.138*W),(.2,.136*am),(.47,.120*am),(.7,.120*am),(1,(.120 if s.top!='boubou' else .165)*am)]
             court=pres and np.linalg.norm(f-a)<.27*Sk;m=membre(p,courbe(a,e,f),ks,col,Sk,None,(True,court),1.,.8);l,r,Q,N,lw=m['l'],m['r'],m['P'],m['N'],m['w'];t=m['t'][-1]
             if serre and not court:                                                  # poignet elastique
                 k=[f-t*.006*Sk+t*x*Sk for x in(0,.012,.026,.038)];k=membre(p,np.array(k),[(0,.104),(1,.092)],mixc(col,dk(col,.5),.22),Sk,None,(False,False),.6,0);[p.line([k['P'][0]+k['N'][0]*o*.05*Sk+t*.006*Sk,k['P'][-1]+k['N'][-1]*o*.045*Sk-t*.004*Sk],p.lw*.38,dk(col,.7),.6,False) for o in(-.6,-.2,.2,.6)];pli(p,l[23],Q[21],-1.*q_,.8*q_,col,.5);pli(p,r[22],Q[20],1.*q_,.8*q_,col,.5)
-            elif s.top in('costume','manteau') and not court:p.line([l[-1],Q[-1]+t*.01*Sk,r[-1]],.018*Sk,(1,1,1),1)
+            elif s.top in('costume','manteau','blazer') and not court:
+                p.line([l[-1],Q[-1]+t*.01*Sk,r[-1]],.018*Sk,(1,1,1) if s.cou!='roule' else s.inn,1);b_=l if l[-1][0]>r[-1][0] else r;[p.ell(*(b_[-1]+(Q[-1]-b_[-1])*.22-t*(.022+.026*i)*Sk),.0085*Sk,.0085*Sk,OR_,.45) for i in(0,1)]          # boutons de manchette
             elif s.top=='boubou':p.line([l[-1]-t*.03*Sk,Q[-1]-t*.016*Sk,r[-1]-t*.03*Sk],.018*Sk,s.tr,1)
             if pl>.015:                                                # plis du coude, du cote interieur
                 ins=1 if np.dot(nz(a-e)+nz(w-e),N[12])>0 else -1;E=l if ins>0 else r
@@ -140,17 +163,21 @@ class Corps:
         if devant and np.linalg.norm(w-a)>(.36 if pres else .23)*Sk:
             c.save();p.path(D['pts'],True,True);c.clip();u=nz(e-a)
             if T.get('tete'):c.new_path();c.rectangle(-9e3,-9e3,2e4,2e4);c.new_sub_path();c.arc(*T['hc'],T['HR']+p.lw*.5,0,7);c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD);c.clip();c.set_fill_rule(cairo.FILL_RULE_WINDING)
-            if s.top in('veste','costume','manteau') and not T['back']:                     # ne pas recouvrir la chemise
-                nn,ax=T['nn'],T['ax'];m=D['t']+nn*math.sin(T['yaw'])*.13*Sk*s.wide;h=1 if (a-m)@nn>0 else -1;A=m+nn*h*(.128 if s.top=='costume' else .100)*Sk;B=A+ax*.3*Sk-nn*h*(.05 if s.top=='costume' else .008)*Sk;A=A-ax*.2*Sk;c.new_path();c.move_to(*A);c.line_to(*B);c.line_to(*(B+nn*h*2*Sk));c.line_to(*(A+nn*h*2*Sk));c.close_path();c.clip()
+            if s.top in('veste','costume','manteau','blazer') and not T['back']:                     # ne pas recouvrir la chemise
+                nn,ax=T['nn'],T['ax'];m=D['t']+nn*math.sin(T['yaw'])*.13*Sk*s.wide;h=1 if (a-m)@nn>0 else -1;A=m+nn*h*(.176 if s.top in('costume','blazer') else .100)*Sk;B=A+ax*.3*Sk-nn*h*(.05 if s.top in('costume','blazer') else .008)*Sk;A=A-ax*.2*Sk;c.new_path();c.move_to(*A);c.line_to(*B);c.line_to(*(B+nn*h*2*Sk));c.line_to(*(A+nn*h*2*Sk));c.close_path();c.clip()
             o=a+u*.004*Sk;R=.092*Sk*W;gr=cairo.RadialGradient(*o,R*.96,*o,R*1.10);gr.add_color_stop_rgba(0,*col,1);gr.add_color_stop_rgba(1,*col,0);c.set_source(gr);c.arc(*o,R*1.12,0,7);c.fill();c.restore();c.new_path()
             dedans=np.array([-u[1],u[0]]);dedans=dedans if (T['ch']-a)@dedans>0 else -dedans
-        if 'montre' in s.acc and sd=='L':q=w-d*.02*Sk;p.line([q-n*.036*Sk,q+n*.036*Sk],.030*Sk,p.ink,1,False);p.ell(*q,.030*Sk,.030*Sk,(.75,.95,1),.8)
+        if 'montre' in s.acc and sd=='L':q=w-d*.02*Sk;p.line([q-n*.040*Sk,q+n*.040*Sk],.030*Sk+p.lw,p.ink,1,False);p.line([q-n*.040*Sk,q+n*.040*Sk],.030*Sk,OR_,1,False);p.ell(*q,.027*Sk,.027*Sk,OR_,.7);p.ell(*q,.017*Sk,.017*Sk,(.99,.98,.94),.4)
         if 'bracelets' in s.acc:[p.line([w-d*(.02+.022*i)*Sk-n*.036*Sk,w-d*(.02+.022*i)*Sk+n*.036*Sk],.013*Sk,hx(('#ffcf3a','#e5383b','#ffcf3a')[i]),1,False) for i in range(3)]
         g_=g.get('after');g_ and g_(p,w,ang,Sk)
     def oreilles(s,p,T):
         """oreilles des seconds roles (le heros garde sa tete ronde)"""
-        if s.hair in('meche','bob','long','afro',None) or s.chapeau in('casque','bonnet','turban'):return
         R,(x,y)=T['HR'],T['hc']
+        if 'boucles' in s.acc:                                          # boucles d'oreilles en or
+            for sg in(-1,1):
+                r,u,d=T['rv'](T['rx'](sg*1.50,-.36))
+                if -.75<d<.45:h=1 if r>0 else -1;X,Y=x+r*R*1.07,y-u*R;p.ell(X,Y+.04*R,.045*R,.045*R,OR_,.6);p.ell(X,Y+.15*R,.058*R,.075*R,OR_,.7);p.ell(X-.015*R,Y+.13*R,.018*R,.024*R,(1,.97,.85),0)
+        if s.hair in('meche','bob','long','afro',None) or s.chapeau in('casque','bonnet','turban'):return
         for sg in(-1,1):
             r,u,d=T['rv'](T['rx'](sg*1.52,-.10))
             if d>.35 or d<-.75:continue

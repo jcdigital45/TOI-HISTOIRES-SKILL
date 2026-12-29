@@ -183,9 +183,9 @@ def _strands(c,R,n,col,cx=0.,top=-1.05,a0=-1.25,a1=1.25,w=.018,al=.5,ln=1.):
 from .corps import Corps
 class Toon(Corps):
     """one person. Everything that makes them recognisable is set here once and never changes between shots."""
-    def __init__(s,name='toi',size=1.,head=1.,wide=1.,hair='meche',hair_col='#2a1a3e',top='hoodie',top_col='#ff9f1c',trim=None,inner='#ffffff',bottom='jean',bottom_col='#1f5a6b',shoe='#ffffff',shoe_col='#2a8fa3',pattern=None,pat_col=None,lash=False,brow=1.,moustache=None,moustache_col=None,barbe=None,lunettes=None,chapeau=None,chapeau_col='#d6433b',acc=(),skin=None,age='jeune',badge=None):
+    def __init__(s,name='toi',size=1.,head=1.,wide=1.,hair='meche',hair_col='#2a1a3e',top='hoodie',top_col='#ff9f1c',trim=None,inner='#ffffff',bottom='jean',bottom_col='#1f5a6b',shoe='#ffffff',shoe_col='#dba832',soulier='basket',cou=None,revers=None,pattern=None,pat_col=None,lash=False,brow=1.,moustache=None,moustache_col=None,barbe=None,lunettes=None,chapeau=None,chapeau_col='#d6433b',acc=(),skin=None,age='jeune',badge=None):
         s.__dict__.update({k:v for k,v in locals().items() if k!='s'});s.col=hx(top_col);s.bot=hx(bottom_col);s.tr=hx(trim) if trim else lt(s.col,.55);s.inn=hx(inner);s.hc=hx(hair_col);s.sk=hx(PEAUX.get(skin,skin)) if skin else SKIN;s.pc=hx(pat_col) if pat_col else lt(s.col,.45);s.shc=hx(shoe);s.sh2=hx(shoe_col)
-        s.short=top in('tshirt','chemise','robe','ecole','pagne','maillot','tunique');s.armw=.138 if not s.short else .128
+        s.cou=cou or('roule' if top=='blazer' else 'cravate');s.rev=hx(revers) if revers else dk(s.col,.42) if top=='costume' else lt(s.col,.16);s.short=top in('tshirt','chemise','robe','ecole','pagne','maillot','tunique');s.armw=.138 if not s.short else .128
     # ---- skeleton
     def bones(s,q,pos,heading):
         k=s.size;HK=s.head*q.get('tete',1.);H=Rz(heading);O=V(*pos) if len(pos)>2 else V(*pos,0);sq=q.get('squash',1.);SQ=V(1/math.sqrt(sq),1/math.sqrt(sq),sq);roll=Ry(q.get('roll',0.))@Rx(-q.get('tilt',0.));piv=V(*q.get('pivot',(0,0,0)))
@@ -224,7 +224,7 @@ class Toon(Corps):
             if lay=='back':T['devant']=False;s.arm(p,T,sd);T['devant']=True
         if back is False:s.collar_back(p,T)
         for sd in sorted('LR',key=lambda z:-dep(J['l'+z][1])):s.leg(p,T,sd)
-        if s.bottom!='jupe' and s.top!='pagne':s.bassin(p,T)
+        if s.bottom not in('jupe','soiree') and s.top!='pagne':s.bassin(p,T)
         s.torso(p,T);haut=[P(J['a'+z][2])[1]<T['ch'][1]+.16*Sk for l,_,z in arms if l=='mid']
         if not back and any(haut):s.collar_front(p,T)
         for lay,_,sd in sorted(arms,key=lambda a:a[1]):
@@ -238,9 +238,14 @@ class Toon(Corps):
         return T
     def torso(s,p,T):
         c=p.c;Sk,ax,nn,back,y=T['Sk'],T['ax'],T['nn'],T['back'],T['yaw'];sh=math.sin(y);D=s.tor(T);t,b,ws,wb=D['t'],D['b'],D['ws'],D['wb'];col=s.col;L=p.lw;ctr=lambda v,o=0.:t+(b-t)*v+nn*(sh*.13*Sk*s.wide+o*Sk)      # middle line of the chest, v 0..1 down
-        if s.bottom=='jupe' or s.top=='pagne':
-            h=T['hp'];g=.30 if s.bottom=='jupe' else .545;w0=wb*.95;w1=wb*(1.45 if s.bottom=='jupe' else 1.18);f=h+ax*g*Sk*(T['q'].get('jupe',1.));cs=s.bot if s.bottom=='jupe' else s.col
+        if s.bottom in('jupe','soiree') or s.top=='pagne':
+            gala=s.bottom=='soiree'
+            h=T['hp'];g=.30 if s.bottom=='jupe' else .535 if gala else .545;w0=wb*(.80 if s.bottom=='jupe' else .95);w1=wb*(1.45 if s.bottom=='jupe' else 1.85 if gala else 1.18);f=h+ax*g*Sk*(T['q'].get('jupe',1.));cs=s.bot if s.bottom in('jupe','soiree') else s.col
             def pl(c):
+                if gala:                    # satin : grands reflets doux et ourlet dore
+                    for o,w_,co,al in((-.62,.13,lt(cs,.55),.42),(-.12,.09,lt(cs,.6),.50),(.30,.06,lt(cs,.5),.32),(.72,.26,dk(cs,.5),.38)):
+                        a=h+nn*w0*o;e_=f+nn*w1*o;m_=(a+e_)/2+nn*w1*.05;c.move_to(*(a-nn*w0*w_*.2));c.curve_to(*(m_-nn*w1*w_*.6),*(m_-nn*w1*w_*.8),*(e_-nn*w1*w_));c.line_to(*(e_+nn*w1*w_));c.curve_to(*(m_+nn*w1*w_*.8),*(m_+nn*w1*w_*.6),*(a+nn*w0*w_*.2));c.close_path();c.set_source_rgba(*co,al);c.fill()
+                    q=f-ax*.020*Sk;c.move_to(*(q-nn*w1*1.2));c.line_to(*(q+nn*w1*1.2));c.set_source_rgb(*s.tr);c.set_line_width(.032*Sk);c.stroke()
                 for i in range(-3,4):q0=h+nn*w0*i/3.6;q1=f+nn*w1*i/3.6;c.move_to(*q0);c.line_to(*q1)
                 c.set_source_rgba(*dk(cs,.4),.55);c.set_line_width(L*.55);c.stroke()
                 if s.top=='pagne':          # motif du tissu sur la jupe
@@ -250,7 +255,7 @@ class Toon(Corps):
                             q=h+(f-h)*(i+.7)/6.4+nn*w1*(j+.5*(i%2))/2.7
                             for z in range(5):a=z*1.257;c.arc(q[0]+math.cos(a)*.020*Sk,q[1]+math.sin(a)*.020*Sk,.014*Sk,0,7);c.fill()
                 if s.top=='pagne':q=f-ax*.035*Sk;c.move_to(*(q-nn*w1*1.2));c.line_to(*(q+nn*w1*1.2));c.set_source_rgb(*s.tr);c.set_line_width(.055*Sk);c.stroke()
-            p.poly([h-nn*w0-ax*.05*Sk,f-nn*w1,f+ax*.014*Sk,f+nn*w1,h+nn*w0-ax*.05*Sk],cs,1.,deco=pl)
+            gw=[(z,wb*(1.02+.80*z**1.9)) for z in np.linspace(.06,1,8)] if gala else [];p.poly([b-nn*wb*.93-ax*.03*Sk]+[b+(f-b)*z-nn*w_ for z,w_ in gw]+[f+ax*.018*Sk]+[b+(f-b)*z+nn*w_ for z,w_ in gw[::-1]]+[b+nn*wb*.93-ax*.03*Sk] if gala else [h-nn*w0-ax*.05*Sk,f-nn*w1,f+ax*.014*Sk,f+nn*w1,h+nn*w0-ax*.05*Sk],cs,1.,deco=pl)
         def shade(c):
             s.ombre_buste(c,D,T,col)
         def pat(c):
@@ -270,14 +275,25 @@ class Toon(Corps):
         def deco(c):
             pat(c);K=s.top;fr=not back
             if fr:
-                if K in('veste','costume','manteau'):
+                if K in('costume','blazer'):
+                    k_=.40+.60*abs(math.cos(y));V_=lambda v,o:ctr(v,o*k_);c.move_to(*V_(-.12,-.13));c.line_to(*ctr(.60));c.line_to(*V_(-.12,.13));c.close_path();c.set_source_rgb(*s.inn);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.7);c.stroke()
+                    if s.cou=='cravate':c.move_to(*V_(.03,-.018));c.line_to(*V_(.10,-.010));c.line_to(*V_(.46,-.030));c.line_to(*ctr(.60));c.line_to(*V_(.46,.030));c.line_to(*V_(.10,.010));c.line_to(*V_(.03,.018));c.close_path();c.set_source_rgb(*s.tr);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.55);c.stroke();q=ctr(.24);c.move_to(*(q-nn*.014*Sk));c.line_to(*(q+nn*.014*Sk));c.set_source_rgb(.98,.9,.6);c.set_line_width(.008*Sk);c.stroke()
+                    elif s.cou=='papillon':[(c.arc(*ctr(v),.0075*Sk,0,7),c.set_source_rgb(.10,.09,.14),c.fill()) for v in(.22,.36)]
+                    for sg in(-1,1):              # revers crantes
+                        p.poly([V_(-.10,sg*.088),V_(-.08,sg*.150),V_(.16,sg*.168),V_(.20,sg*.126),V_(.25,sg*.158),V_(.44,sg*.088),V_(.61,sg*.004),V_(.30,sg*.052)],s.rev,.75);a,b_=V_(.02,sg*.120),V_(.34,sg*.075);c.move_to(*a);c.line_to(*b_);c.set_source_rgba(*lt(s.rev,.6),.45);c.set_line_width(.012*Sk);c.stroke()
+                    c.move_to(*ctr(.61));c.line_to(*ctr(1.1));c.set_source_rgb(*p.ink);c.set_line_width(L*.7);c.stroke()
+                    for v in(.665,.80):q=ctr(v)+nn*.014*Sk;p.ell(*q,.0145*Sk,.0145*Sk,(.90,.68,.22),.55);p.ell(q[0]-.004*Sk,q[1]-.005*Sk,.005*Sk,.005*Sk,(1,.96,.80),0)
+                    q=V_(.36,.150);p.poly([q-nn*.034*Sk,q-nn*.020*Sk-ax*.036*Sk,q-ax*.018*Sk,q+nn*.018*Sk-ax*.040*Sk,q+nn*.034*Sk],s.tr if s.cou!='roule' else (.98,.96,.92),.5);p.line([q-nn*.040*Sk,q+nn*.040*Sk],L*.6,None,1.,False)          # pochette
+                    [p.line([V_(.80,sg*.10),V_(.79,sg*.165)],L*.7,None,.9,False) for sg in(-1,1)]
+                if K in('veste','manteau'):
                     w=(.062 if K!='costume' else .045)*Sk;c.move_to(*(ctr(0)-nn*w*1.5));c.line_to(*(ctr(1.1)-nn*w));c.line_to(*(ctr(1.1)+nn*w));c.line_to(*(ctr(0)+nn*w*1.5));c.close_path() if K!='costume' else None
-                    if K=='costume':c.new_path();c.move_to(*(ctr(-.1)-nn*.12*Sk));c.line_to(*ctr(.62));c.line_to(*(ctr(-.1)+nn*.12*Sk));c.close_path()
                     c.set_source_rgb(*s.inn);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.8);c.stroke()
-                    if K=='costume':
-                        c.move_to(*(ctr(.02)-nn*.016*Sk));c.line_to(*(ctr(.10)+nn*0));c.line_to(*(ctr(.02)+nn*.016*Sk));q=ctr(.60);c.line_to(*(ctr(.45)+nn*.026*Sk));c.line_to(*q);c.line_to(*(ctr(.45)-nn*.026*Sk));c.close_path();c.set_source_rgb(*s.tr);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.6);c.stroke();c.move_to(*ctr(.62));c.line_to(*ctr(1.1));c.set_line_width(L*.7);c.stroke()
-                    else:
-                        for sg in(-1,1):q=ctr(.70,sg*.125);c.rectangle(q[0]-.036*Sk,q[1]-.02*Sk,.072*Sk,.085*Sk);c.set_line_width(L*.6);c.stroke();c.move_to(q[0]-.044*Sk,q[1]-.02*Sk);c.line_to(q[0]+.044*Sk,q[1]-.02*Sk);c.set_line_width(L*1.1);c.stroke()
+                    for sg in(-1,1):q=ctr(.70,sg*.125);c.rectangle(q[0]-.036*Sk,q[1]-.02*Sk,.072*Sk,.085*Sk);c.set_line_width(L*.6);c.stroke();c.move_to(q[0]-.044*Sk,q[1]-.02*Sk);c.line_to(q[0]+.044*Sk,q[1]-.02*Sk);c.set_line_width(L*1.1);c.stroke()
+                if K in('boubou','tunique'):       # grande broderie d'or au col
+                    k_=.45+.55*abs(math.cos(y));V_=lambda v,o:ctr(v,o*k_);c.set_line_join(cairo.LINE_JOIN_ROUND)
+                    for o_,v_,w_,co in((.128,.62,.030,s.tr),(.092,.52,.010,lt(s.tr,.45)),(.056,.42,.016,s.tr)):c.move_to(*V_(-.10,-o_));c.curve_to(*V_(.20,-o_*1.05),*V_(v_*.75,-o_*.75),*ctr(v_));c.curve_to(*V_(v_*.75,o_*.75),*V_(.20,o_*1.05),*V_(-.10,o_));c.set_source_rgb(*co);c.set_line_width(w_*Sk);c.stroke()
+                    for i in range(7):v=.04+.075*i;o=.128*(1-.55*(i/7)**2);[(c.arc(*V_(v,sg*o),.0065*Sk,0,7),c.set_source_rgb(*dk(s.tr,.45)),c.fill()) for sg in(-1,1)]
+                    q=ctr(.70);[(c.save(),c.translate(*(q+ax*z*.060*Sk)),c.rotate(math.pi/4),c.rectangle(-.013*Sk,-.013*Sk,.026*Sk,.026*Sk),c.restore(),c.set_source_rgb(*s.tr),c.fill()) for z in(0,1,2)]
                 if K in('chemise','ecole','boubou','tunique'):
                     e=1.05 if K in('chemise','ecole') else .48;c.move_to(*ctr(-.05));c.line_to(*ctr(e));c.set_source_rgb(*p.ink);c.set_line_width(L*.6);c.stroke()
                     for v in np.arange(.2,e,.2):c.arc(*(ctr(v)+nn*.012*Sk),.0075*Sk,0,7);c.set_source_rgb(*lt(s.tr,.5));c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.4);c.stroke()
@@ -289,6 +305,8 @@ class Toon(Corps):
                     q=ctr(.34,.085);c.move_to(q[0]-.030*Sk,q[1]-.034*Sk);c.line_to(q[0]+.030*Sk,q[1]-.034*Sk);c.line_to(q[0]+.030*Sk,q[1]+.012*Sk);c.line_to(q[0],q[1]+.042*Sk);c.line_to(q[0]-.030*Sk,q[1]+.012*Sk);c.close_path();c.set_source_rgb(*s.tr);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.6);c.stroke()
                 if 'tablier' in s.acc:
                     c.move_to(*(ctr(.18)-nn*.10*Sk));c.line_to(*(ctr(.18)+nn*.10*Sk));c.line_to(*(ctr(.5)+nn*.17*Sk));c.line_to(*(ctr(1.2)+nn*.19*Sk));c.line_to(*(ctr(1.2)-nn*.19*Sk));c.line_to(*(ctr(.5)-nn*.17*Sk));c.close_path();c.set_source_rgb(*s.tr);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.8);c.stroke()
+            if s.bottom=='soiree':q=t+(b-t)*.94;c.move_to(*(q-nn*wb*1.3));c.line_to(*(q+nn*wb*1.3));c.set_source_rgb(*s.tr);c.set_line_width(.030*Sk);c.stroke();[(c.move_to(*(t+(b-t)*.12+nn*ws*o)),c.line_to(*(t+(b-t)*.60+nn*ws*(o*.8))),c.set_source_rgba(*lt(col,.6),.30),c.set_line_width(.035*Sk),c.stroke()) for o in(-.55,.02)]
+            if back and K in('blazer','costume','manteau','veste'):c.move_to(*(t+ax*.05*Sk));c.line_to(*(b+ax*.05*Sk));c.set_source_rgba(*dk(col,.6),.75);c.set_line_width(L*.55);c.stroke()          # couture du dos
             if K=='pagne':c.move_to(*(b-nn*wb*1.3-ax*.045*Sk));c.line_to(*(b+nn*wb*1.3-ax*.045*Sk));c.set_source_rgb(*s.tr);c.set_line_width(.05*Sk);c.stroke()
             s.plis_buste(p,T,D,col)
             if K in('hoodie','pull','veste'):s.cotes(p,T,D,col)
@@ -318,11 +336,19 @@ class Toon(Corps):
                     a=m+nn*sg*.050*Sk*cs+ax*.100*Sk;sw=T['q'].get('string',0.)*.03*Sk;pts=[a,a+nn*(sg*.022*Sk+sw*.3)+ax*.05*Sk,a+nn*(-sg*.004*Sk+sw*.7)+ax*.10*Sk,a+nn*(sg*.012*Sk+sw)+ax*.150*Sk]
                     if sg*sh<-.86:continue
                     p.line(pts,.030*Sk+p.lw*.4,p.ink);p.line(pts,max(.030*Sk-p.lw*.7,1),s.tr);e=pts[-1];d=nz(pts[-1]-pts[-2]);p.line([e,e+d*.028*Sk],.036*Sk+p.lw*.4,p.ink,1,False);p.line([e,e+d*.028*Sk],max(.036*Sk-p.lw*.7,1),lt(s.tr,.45),1,False)
-        elif s.top in('chemise','costume','ecole','veste','manteau'):
-            cc=s.inn if s.top in('costume','veste','manteau') else lt(s.col,.35) if s.top=='chemise' else (1,1,1)
+        elif s.top in('blazer','costume') and s.cou=='roule':          # col roule
+            w=.098*Sk*(.62+.38*cs);p.poly([m-nn*w-ax*.07*Sk,m+nn*w-ax*.07*Sk,m+nn*w*.98+ax*.030*Sk,m+ax*.046*Sk,m-nn*w*.98+ax*.030*Sk],s.inn,.8);p.line([m-nn*w*.95+ax*.004*Sk,m+ax*.018*Sk,m+nn*w*.95+ax*.004*Sk],p.lw*.5,lt(s.inn,.35),.8)
+        elif s.top in('chemise','costume','blazer','ecole','veste','manteau'):
+            cc=s.inn if s.top in('costume','blazer','veste','manteau') else lt(s.col,.35) if s.top=='chemise' else (1,1,1)
             for sg in(-1,1):a=m+nn*sg*.012*Sk;p.poly([a-ax*.02*Sk,a+nn*sg*.115*Sk*(.4+.6*cs)-ax*.02*Sk,a+nn*sg*.090*Sk*(.4+.6*cs)+ax*.052*Sk,a+ax*.030*Sk+nn*sg*.012*Sk],cc,.8)
         elif s.top in('boubou','tunique'):p.poly([m-nn*.085*Sk-ax*.03*Sk,m+nn*.085*Sk-ax*.03*Sk,m+nn*.075*Sk+ax*.026*Sk,m-nn*.075*Sk+ax*.026*Sk],s.tr,.8)
         elif s.top in('maillot','pull','tshirt','robe','pagne'):p.line([m-nn*.115*Sk*cs-ax*.01*Sk,m+ax*.055*Sk,m+nn*.115*Sk*cs-ax*.01*Sk],.030*Sk,s.tr);p.line([m-nn*.115*Sk*cs+ax*.006*Sk,m+ax*.071*Sk,m+nn*.115*Sk*cs+ax*.006*Sk],p.lw*.6)
+        if s.top in('costume','blazer') and s.cou=='papillon' and not T['back']:
+            q=m+ax*.040*Sk;[p.poly([q,q+nn*sg*.062*Sk*(.4+.6*cs)-ax*.034*Sk,q+nn*sg*.062*Sk*(.4+.6*cs)+ax*.034*Sk],s.tr,.8) for sg in(-1,1)];p.ell(*q,.016*Sk,.018*Sk,lt(s.tr,.15),.7)
+        for nom,co,n_,r_ in(('perles',(.99,.97,.93),13,.0135),('collier',(.90,.68,.22),19,.0085)):
+            if nom in s.acc and not T['back']:
+                for i in range(n_):a=math.pi*(i+.5)/n_;q=m-nn*math.cos(a)*.108*Sk*(.45+.55*cs)+ax*(.018+math.sin(a)*(.075 if nom=='perles' else .115))*Sk;p.ell(*q,r_*Sk,r_*Sk,co,.45)
+                if nom=='collier':q=m+ax*.150*Sk;p.ell(*q,.020*Sk,.022*Sk,(.90,.68,.22),.6);p.ell(q[0]-.004*Sk,q[1]-.004*Sk,.007*Sk,.008*Sk,(1,.97,.85),0)
         if 'foulard' in s.acc:p.limb([m-nn*.15*Sk,m+ax*.05*Sk,m+nn*.15*Sk],.075*Sk,hx('#d6433b'),'round',.6,.6,True);p.limb([m+nn*.07*Sk+ax*.03*Sk,m+nn*.085*Sk+ax*.20*Sk],.062*Sk,hx('#d6433b'),'butt',.5,.5)
         if 'medal' in s.acc or 'badge' in s.acc:
             e=m+ax*.21*Sk;p.line([m-nn*.07*Sk,e],.016*Sk,hx('#d6433b'),1,False);p.line([m+nn*.07*Sk,e],.016*Sk,hx('#d6433b'),1,False)

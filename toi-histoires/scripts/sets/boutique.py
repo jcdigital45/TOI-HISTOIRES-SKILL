@@ -1,37 +1,31 @@
-"""BOUTIQUE : epicerie de quartier, 8 m de large. Comptoir au milieu (y=.9, dessus z=.80) ; le commercant se tient derriere en (0,1.6), les clients devant en (x,-.1).
-Rayons pleins au fond et sur les cotes, ardoises de prix, caisses de fruits. Camera depuis y=-3.6 vers +y."""
+"""BOUTIQUE : maison de mode, 8 m de large, 4 m de haut. Comptoir de marbre au milieu (y=.9, dessus z=.80) ; la personne qui vend se tient derriere en (0,1.6), les clients devant en (x,-.1).
+Sacs et chaussures en vitrines eclairees au fond, robes a gauche, costumes a droite. Camera depuis y=-3.6 vers +y."""
 import math
 from engine.kit import Kit
 from .parts import *
 from .objets import *
-SKY=(1.,.98,.95);SPP=16
+from .luxe import *
+from . import mots
+SKY=(1.,.98,.95);SPP=9
 SPOTS=[(-1.8,-.3,0),(0,-.4,0),(1.8,-.3,0)]
-MARQUES=('CAFÉ','THÉ','RIZ','PÂTES','SUCRE','LAIT','MIEL','CACAO','SAVON','BISCUITS','SEL','SOUPE')
-def goods(O,w,h,seed,rows=4):
-    r=random.Random(seed);O.box(0,.19,0,w,.04,h,'#d9c39a','wood',.01);[O.box(q*(w/2-.03),0,0,.06,.42,h,'#7a5638','wood',.012) for q in(-1,1)];C=('#5f8a80','#d3a24f','#b5463c','#75618f','#48749a','#cf8a7a','#7f9a5a')
-    for j in range(rows+1):
-        z=.06+j*(h-.1)/rows;O.box(0,0,z-.02,w,.40,.035,'#946a42','wood',.008)
-        if j==rows:break
-        q=-w/2+.09
-        while q<w/2-.16:
-            t=r.uniform(.13,.23);k=int(r.randint(2,4));c=C[r.randrange(7)];hh=(h-.1)/rows*r.uniform(.50,.78);m=r.choice(MARQUES)
-            for i in range(k):
-                if q+t>w/2-.05:break
-                if t>.165:
-                    O.box(q+t/2,-.05+r.uniform(0,.03),z+.015,t-.012,.22,hh,c,bevel=.008);X,Y,Z=O.p(q+t/2,-.168,z+hh*.32);O.K.panneau(X,Y,Z,(t-.012)*.84,hh*.42,f'texte|{m}|{c}|#f3e6c8',O.y)
-                else:O.cyl(q+t/2,-.05,z+.015,t*.42,hh*.86,c,n=16,bevel=.01);O.cyl(q+t/2,-.05,z+hh*.28,t*.43,hh*.34,'#f3e6c8',n=16);O.cyl(q+t/2,-.05,z+.015+hh*.86,t*.38,.018,'#c9a25a',n=16)
-                q+=t
-            X,Y,Z=O.p(q-t*k/2,-.206,z-.045);O.K.panneau(X,Y,Z,.15,.075,f'texte|{r.randint(1,9)},{r.choice(("50","20","90"))} €|#3a3344|#f0dfa8',O.y);q+=.035
-def cageot(K,x,y,z,c,rx=0.,n=16,s=.07,prix='2 €',nom='POMMES'):
-    [K.box(x,y+q*.21,z,.52,.025,.16,'#c9a06a','wood',.006) for q in(-1,1)];[K.box(x+q*.25,y,z,.025,.42,.18,'#b98a55','wood',.006) for q in(-1,1)];K.box(x,y,z,.50,.42,.02,'#a87c4c','wood',.004);r=random.Random(int(x*50+y*9));[K.ball(x-.17+(i%4)*.113+r.uniform(-.01,.01),y-.14+(i//4)*.095,z+.12+r.uniform(0,.045),s*r.uniform(.9,1.08),c,sub=3) for i in range(n)]
-    K.tube([(x+.16,y-.20,z+.12),(x+.16,y-.20,z+.36)],.007,'#6a4a33',5);K.panneau(x+.10,y-.21,z+.32,.27,.19,f'texte|{prix}|#f2f1e4|#2f4a40')
+def niche(K,x,y,yaw,w,h,seed,quoi):
+    O=On(K,(x,y,0),yaw);O.box(0,.10,.2,w,.05,h,'#e9d9bc','velours',0,em=.10);moulure(K,*O.p(0,-.10)[:2],.16,w+.10,h+.10,yaw,.045);C=(BORDEAUX,OR,MARINE,CREME,EMERAUDE,'#c98a6a',NUIT);r=random.Random(seed);n=4;H=(h-.05)/n
+    for j in range(n):
+        z=.24+j*H;O.box(0,-.05,z-.03,w,.34,.03,'#ffffff','marbre',.006);O.box(0,-.225,z-.028,w,.010,.024,OR,'or',.003);m=int(w/.46)
+        for i in range(m):
+            X,Y,_=O.p(-w/2+(i+.5)*w/m,-.06);c=C[(i*2+j*3+seed)%7]
+            if (j+quoi)%2:sac_l(K,X,Y,z,.95 if H>.5 else .85,c,yaw)
+            else:escarpin(K,X,Y,z,yaw+.5,('#c4304a',OR,NUIT,CREME,'#2b4a86')[(i+j)%5],1.05)
+        X,Y,Z=O.p(0,-.42,z+H*.8)
+        if j%2:K.lamp((X,Y,Z),2.6,(1.,.80,.54))
 def build():
-    K=Kit();B=K.box;room(K,8.,5.8,3.3,'#ffffff','#5f7f78','#e6cfa2',ftex='ciment2',tlo='lambris',tup='crepi');[goods(On(K,(x,2.72,0),0),2.45,2.35,i+1) for i,x in enumerate((-2.6,0,2.6))];goods(On(K,(-3.72,-.2,0),PI/2),2.4,2.1,7);goods(On(K,(3.72,-.2,0),-PI/2),2.4,2.1,9)
-    [enseigne(K,x,2.52,2.52,t,1.9,.36,0,'#f6ecd6',c) for x,t,c in((-2.6,'ÉPICERIE','#5f7f78'),(0,'MAISON','#a8483c'),(2.6,'BOISSONS','#48749a'))];horloge(K,1.30,2.80,2.78,.0001) if False else None
-    B(0,.9,0,5.4,.66,.74,'#8a5f3c','wood',.03);B(0,.9,.74,5.6,.78,.06,'#c99a62','wood',.02);[(B(-2.25+i*.9,.555,.12,.80,.03,.52,'#5f7f78','wood',.015),B(-2.25+i*.9,.540,.20,.62,.012,.36,'#6f9088','wood',.01)) for i in range(6)];K.panneau(-.45+0,.530,.24,.60,.28,'texte|OUVERT|#f6ecd6|#a8483c');B(0,.52,.0,5.4,.05,.09,'#5a3f2a',bevel=0)
-    [(K.cyl(-2.2+i*.34,.95,.80,.115,.28,'#cfe0e0',n=20,bevel=.01),K.cyl(-2.2+i*.34,.95,1.08,.120,.05,'#a8713f','wood',n=20,bevel=.012),[K.ball(-2.2+i*.34+.05*math.cos(k*2.4),.95+.05*math.sin(k*2.4),.85+.028*k,.040,('#cf7f8f','#d9a24a','#7f9a5a','#cf6f55')[(i+k)%4],sub=2) for k in range(7)],K.panneau(-2.2+i*.34,.832,.87,.13,.09,('etiquette|FRAISE|#b5463c','etiquette|MENTHE|#5f8a5a','etiquette|CITRON|#c98a3f','etiquette|COLA|#6a4a33')[i])) for i in range(4)]
-    B(1.7,.95,.80,.50,.40,.22,'#4a4a5a',bevel=.03);B(1.7,.86,1.00,.42,.22,.05,'#5b5b6c',bevel=.015);[B(1.58+(i%4)*.07,.80+(i//4)*.055,1.05,.05,.038,.018,'#e9dfca',bevel=.005) for i in range(12)];B(1.7,1.05,1.02,.36,.04,.22,'#4a4a5a',bevel=.015);B(1.7,1.026,1.06,.30,.008,.13,'#9fd0c4',bevel=0,em=.4);B(1.7,.742,.86,.42,.012,.10,'#5b5b6c',bevel=.004)
-    B(2.35,.95,.80,.40,.32,.06,'#b9b5ac',bevel=.02);K.lathe(2.35,.95,.86,[(.03,0),(.03,.06),(.20,.08),(.21,.10)],'#d9d5cc',n=24);planche(K,.95,.92,.80,.1);plante(K,-.62,1.02,.80,.42,'herbes',3);K.panneau(.32,.90,.803,.24,.32,'journal|LE MATIN',.1,plat=True);livres(K,.32,.90,.79,1,.1,3) if False else None;K.lathe(-.20,.78,.80,[(.09,0),(.12,.03),(.13,.09),(.12,.09)],'#b98250','wood',n=20);[K.ball(-.20+.05*math.cos(a),.78+.05*math.sin(a),.88,.035,c,sub=2) for a,c in((0,'#d9a24a'),(2,'#cf7f8f'),(4,'#7f9a5a'))]
-    [cageot(K,*q) for q in((-2.75,-.95,.34,'#d9853f',0,16,.07,'3 € / kg','ORANGES'),(-2.17,-.95,.34,'#b5463c',0,16,.07,'2 € / kg','POMMES'),(-2.75,-1.42,.14,'#d9b04a',0,16,.065,'2 €','CITRONS'),(-2.17,-1.42,.14,'#7f9a4a',0,16,.068,'2 € / kg','POIRES'),(2.75,-.95,.34,'#b5563f',0,16,.06,'4 € / kg','TOMATES'),(2.17,-.95,.34,'#8a6a9a',0,16,.05,'3 € / kg','PRUNES'))];[B(x,-.95,0,1.12,.46,.34,'#946a42','wood',.02) for x in(-2.46,2.46)];B(-2.46,-1.42,0,1.12,.44,.14,'#946a42','wood',.02)
-    [K.lathe(1.55+i*.30,-.55+.12*(i%2),0,[(.14,0),(.17,.06),(.17,.34),(.10,.42),(.12,.46)],'#d9c39a','cloth',n=18) for i in range(2)];B(-1.35,-.60,0,.36,.30,.40,'#b98250','wood',.02);[K.lathe(-1.46+i*.11,-.60,.24,[(.025,0),(.03,.30),(.035,.34),(0,.36)],'#d3a05c',n=10) for i in range(3)]
-    bunting(K,(-3.9,1.4,3.15),(3.9,1.4,3.15),.30,26,2);[(K.tube([(x,.1,2.55),(x,.1,3.3)],.01,'#33304a',5),K.lathe(x,.1,2.40,[(.22,0),(.18,.09),(.06,.18),(.03,.22)],'#5f7f78',n=26),K.ball(x,.1,2.42,.07,'#ffe9bd',sub=3,em=1.5),K.lamp((x,.1,2.28),20)) for x in(-2.4,0,2.4)];K.lamp((0,1.9,2.9),14);K.lamp((0,-2.4,2.8),18);chat(K,-1.0,1.02,.80,.3,'#6a6672');return K
+    K=Kit();B=K.box;salle(K,8.,5.8,4.,'#ffffff','damier','#2a2438','#cdb7a0','flat',rail=.16);[niche(K,x,2.80,0,1.95,2.45,i+1,i) for i,x in enumerate((-2.7,0,2.7))];[colonne(K,q*1.35,2.72,3.82,.13) for q in(-1,1)]
+    B(0,2.78,3.02,3.9,.10,.52,'#2a2438',bevel=.02);moulure(K,0,2.725,3.04,3.84,.48,0,.022);K.panneau(0,2.720,3.13,2.35,.28,f'texte|{mots.MAISON_MODE}|#f0cc72|#2a2438')
+    # comptoir
+    B(0,.9,0,4.4,.66,.75,'#2a2438',bevel=.03);B(0,.9,.75,4.6,.80,.06,'#ffffff','marbre',.02);B(0,.9,.735,4.5,.72,.018,OR,'or',.005);[moulure(K,-1.75+i*.70,.555,.12,.60,.52,0,.018) for i in range(6)];B(0,.55,.0,4.4,.05,.07,OR,'or',.01)
+    B(1.55,.92,.81,.42,.30,.03,NUIT,bevel=.01);B(1.55,1.02,.84,.40,.03,.28,NUIT,bevel=.01,rx=-.2);sac_l(K,-1.55,.90,.81,1.25,BORDEAUX);escarpin(K,-.85,.88,.81,.5,OR,1.2);[flacon(K,.62+i*.16,.92,.81,1.25,c) for i,c in enumerate(('#e9c6cf','#f3d9a0','#bcd3e6'))];vase(K,2.02,.94,.81,.9,'#ffffff','flat','orchidee',2);K.box(.05,.80,.81,.30,.20,.10,CREME,'velours',.01);B(.05,.80,.90,.31,.05,.012,OR,'or',.003)
+    # robes a gauche, costumes a droite
+    for sg,cs in((-1,(EMERAUDE,OR,BORDEAUX,CREME,MARINE,'#c98a9a')),(1,(NUIT,MARINE,'#5a5f70',CREME,BORDEAUX,NUIT))):
+        X=sg*3.55;K.tube([(X,-1.5,1.85),(X,.95,1.85)],.020,OR,9,'or');[K.tube([(X,y,0),(X,y,1.86)],.020,OR,9,'or') for y in(-1.5,.95)];[(K.lathe(X,-1.32+i*.17,.52 if sg<0 else .95,[(.20,0),(.14,.45),(.11,.85),(.15,1.10),(.03,1.18)] if sg<0 else [(.17,0),(.16,.45),(.19,.72),(.03,.82)],cs[(i*5)%6],'velours',n=16,m=Matrix.S(1.2,.32,1.))) for i in range(13)];moulure(K,sg*3.94,-.3,1.15,2.4,1.9,-sg*PI/2,.03);applique(K,sg*3.94,-1.75,2.3,-sg*PI/2)
+    mannequin(K,-2.75,-.75,0,EMERAUDE,1.02);mannequin(K,2.75,-.85,0,OR,1.02);fauteuil_l(K,2.35,-1.75,-PI/2-.5,BORDEAUX) if False else None;tapis_l(K,0,-1.05,3.0,1.6,'#efe3cc','#6e2238');topiaire(K,-3.55,1.75,1.05,'double');topiaire(K,3.55,1.75,1.05,'double')
+    lustre(K,0,-.75,2.95,4.,.95,40.,2);[lustre(K,x,.1,2.85,4.,.60,14.,1) for x in(-2.6,2.6)];K.lamp((0,1.9,3.4),16);K.lamp((0,-2.4,3.3),28);return K

@@ -1,5 +1,7 @@
 # Style visuel
 
+**Règle numéro 1 : le luxe partout.** Chaque lieu, chaque tenue, chaque paire de chaussures doit faire riche, neuf et propre. Jamais de saleté, de fissure, de tache, de vêtement usé, de quartier pauvre ni de pièce vide. Une histoire d'école se passe dans une école privée, un repas dans une villa, un match dans un club privé.
+
 ## Personnages
 - **Tête** ronde, environ 37 % de la hauteur. Le héros n'a ni nez ni oreilles ; les autres ont un petit nez et des oreilles. Ombre douce d'un côté, fin reflet de l'autre.
 - **Contour** presque noir, épais et régulier.
@@ -9,40 +11,52 @@
 - Chacun se reconnaît de loin : **une couleur forte**, une coiffure, un ou deux accessoires.
 - **L'état se voit sur le corps** : sueur, cernes, visage rouge, taille qui change.
 - **Mains** : gants de dessin animé, ronds, d'une seule pièce ; coudes et genoux souples.
-- **Corps humain** (`engine/corps.py`) : épaules tombantes fondues dans le buste, taille, bras qui s'affinent au coude et au poignet, cuisse, genou et mollet, plis du tissu, vraies baskets. Même qualité de face, de trois quarts, de profil et de dos. Ne remets jamais de bras raides le long du corps : garde les poses de `moves.py` ou plie un peu le coude.
+- **Corps humain** (`engine/corps.py`) : épaules tombantes fondues dans le buste, taille, bras qui s'affinent au coude et au poignet, cuisse, genou et mollet, plis du tissu, vraies chaussures. Même qualité de face, de trois quarts, de profil et de dos. Ne remets jamais de bras raides le long du corps : garde les poses de `moves.py` ou plie un peu le coude.
 - **Jeu** : la pose tient, le visage change ; gestes courts et clairs ; petite respiration.
 
 **Distribution prête** (`scripts/engine/distribution.py`) :
 ```python
 def people(s): return distribution(STYLE,'toi','maman','papa')     # STYLE : 'blanc', 'africain', 'varie'
 ```
-Noms : toi, maman, papa, ami, amie, prof, mamie, papi, voisin. Un mot change toute la famille, sans toucher aux plans. Ajoute un personnage : `{**distribution(STYLE,'toi'), 'chef':Toon('chef',top='costume',...)}`. Dans le style blanc, aucun personnage n'a de `skin` ; dans les autres, donne-lui-en un.
+Noms : toi, maman, papa, ami, amie, prof, mamie, papi, voisin. Un mot change toute la famille, sans toucher aux plans. Ajoute un personnage : `{**distribution(STYLE,'toi'), 'chef':Toon('chef',top='costume',top_col='#2a3f7a',trim='#dba832',bottom='costume',bottom_col='#2a3f7a',soulier='cuir',shoe='#1b1a24',acc=('montre',))}`. Dans le style blanc, aucun personnage n'a de `skin` ; dans les autres, donne-lui-en un.
 
-Le héros `toi` mesure `.8` (enfant) ; `s.T['toi'].size=1` pour un adulte. Ne change ni sa coiffure ni son sweat dans une même série. Ne lui donne jamais une tête blanche sans mèche avec un sweat bleu : c'est le héros de la chaîne TOI.
+Le héros `toi` mesure `.8` (enfant) ; `s.T['toi'].size=1` pour un adulte. Ne change ni sa coiffure ni son blazer orange dans une même série. Ne lui donne jamais une tête blanche sans mèche avec un sweat bleu : c'est le héros de la chaîne TOI.
+
+**Garde-robe de luxe** (tout est déjà choisi dans la distribution ; pour un nouveau personnage, prends dans cette liste)
+- Homme : `top='costume'` (revers satin, cravate et pochette dorées ; `cou='papillon'` pour un nœud, `cou='ouvert'` sans cravate) avec `bottom='costume'` de la même couleur, `soulier='cuir'`, `acc=('montre',)`.
+- Jeune : `top='blazer'` (col roulé `inner`, boutons dorés, `revers` d'une autre couleur) avec pantalon `costume` ; baskets blanc et or, sans rien demander.
+- Femme : robe de soirée `top='robe'` + `bottom='soiree'`, même couleur, `trim` doré, `soulier='talon'`, `acc=('perles','boucles')` ; ou blazer + `bottom='jupe'`.
+- Africain : `boubou` (broderie d'or au col, `trim='#f0c14a'`) avec `pyjama` de la même famille de couleur et `calot` ; `pagne` à motif doré avec `turban`, collier et boucles.
+- Sport : `maillot` + `short` seulement sur le terrain, neufs et assortis.
+- Couleurs riches : rouge rubis, bleu nuit, vert émeraude, violet, bordeaux, ivoire, or. Pas de gris sale, de kaki ni de marron terne. Un gardien, un livreur ou un voleur est habillé avec la même élégance.
 
 ## Lieux
 3D lisse sans contour, ombres douces, **décor aux couleurs un peu sourdes et personnages aux couleurs vives** : c'est ce contraste qui les fait ressortir. Prêts :
 
 | `scene(...)` | Lieu |
 |---|---|
-| `maison` | cuisine et salle à manger, carrelage à motifs, frigo couvert de papiers |
-| `salon` | canapé, bibliothèque, télé, porte d'entrée |
-| `chambre` | lit, bureau, jouets, guirlande |
-| `classe` | tableau vert avec texte, 6 tables doubles |
-| `boutique` | épicerie, rayons pleins, fruits |
-| `rue` | boulangerie, café avec terrasse, librairie, voitures, passage piéton |
-| `terrain` | foot, piste, tribune, buvette, tableau des scores |
+| `maison` | cuisine et salle à manger de villa : marbre, vert et or, lustres, cave à vin |
+| `salon` | grand salon : canapé de velours, piano à queue, cheminée, bibliothèques, lustre |
+| `chambre` | suite de l'héritier : grand lit bleu et or, bureau de marbre, dressing ouvert |
+| `classe` | école privée : tableau au cadre doré, tables d'acajou, chaises de velours |
+| `boutique` | maison de mode : sacs, escarpins, parfums, robes et costumes |
+| `rue` | avenue de prestige : couture, joaillier, chocolatier, grand hôtel au tapis rouge, voitures de sport |
+| `terrain` | club de foot privé : pelouse parfaite, tribune de marbre, palmiers |
+| `villa` | villa blanche vue du dehors : piscine, terrasse de marbre, transats, voiture de sport |
+| `penthouse` | bureau du patron au dernier étage, la nuit, ville illuminée (`maison_nuit`) |
+| `restaurant` | grand restaurant : nappes blanches, damier de marbre, lustres |
 
 Le texte en haut de chaque fichier de `scripts/sets/` donne les coordonnées des meubles et la place de la caméra. Lis-le avant d'écrire un plan.
 
-**Nouveau lieu ou lieu adapté à l'histoire :** copie le fichier le plus proche dans le dossier de l'histoire sous un autre nom (`ma_cuisine.py`), remplace `from .parts` et `from .objets` par `from sets.parts` et `from sets.objets`, puis utilise ce nom dans `scene(...)`. La première utilisation prend 1 à 2 minutes.
-- Murs et sols : `room(..., tlo='lambris', tup='feuilles', ftex='ciment')`. Motifs et images : liste en haut de `engine/art.py`.
-- Objets : `sets/objets.py` (plantes, radiateur, bocaux, canapé, télé, vélo, voiture, terrasse, enseigne, chat...). Meubles et maisons : `sets/parts.py`.
+**Nouveau lieu ou lieu adapté à l'histoire :** copie le fichier le plus proche dans le dossier de l'histoire sous un autre nom (`ma_cuisine.py`), remplace `from .parts`, `from .objets`, `from .luxe` et `from . import mots` par `from sets.parts`, `from sets.objets`, `from sets.luxe` et `from sets import mots`, puis utilise ce nom dans `scene(...)`. La première utilisation prend 1 à 3 minutes, ensuite c'est immédiat.
+- **Pièce riche en une ligne** : `salle(...)` dans `sets/luxe.py`, puis `lustre`, `colonne`, `rideaux`, `tableau`, `canape_l`, `fauteuil_l`, `table_l`, `cheminee`, `piano`, `tapis_l`, `buste`, `vase`, `sportive`, `palmier`, `fontaine`... Les sols `marbre`, `marbre_noir`, `damier`, `travertin` brillent et reflètent les personnages. `or`, `or_rose`, `argent` sont de vrais métaux.
+- Autres matières : `velours`, `capitonne`, `boiserie`, `boiserie_or`, `damas`, `chevron`, `pierre`, `pelouse`, `eau`. Motifs et images : liste en haut de `engine/art.py`.
+- Petits objets simples : `sets/objets.py` et `sets/parts.py`. Choisis d'abord dans `luxe.py`. Tous les textes des décors sont dans `sets/mots.py`.
 - **Écrire un texte dans le décor** : `K.panneau(x,y,z,largeur,hauteur,'craie|ligne 1/ligne 2')`, `'texte|SOLDES|#encre|#fond'`, `'postit|clés !'`, `'calendrier|MARS'`, `'liste|a/b/c'`, `'ardoise|MENU/...'`. Sers-t'en pour raconter : le texte du tableau, de l'affiche ou du mot doit parler de l'histoire. Relis l'orthographe.
 
 **Un lieu vivant**
-- 25 objets ou plus, à des hauteurs différentes, un peu de travers. Chaque objet dit qui habite là.
-- Jamais une grande surface unie : papier peint, lambris, carrelage, affiches.
+- 25 objets ou plus, à des hauteurs différentes, bien rangés. Chaque objet dit qui habite là.
+- Jamais une grande surface unie : damas, boiseries, marbre, tableaux au cadre doré.
 - 3 ou 4 couleurs principales par lieu ; aucune ne doit être celle du vêtement du héros.
 - Rien de haut devant la caméra, ni là où les personnages marchent.
 - Aucune vraie marque, aucun vrai logo, aucun décor recopié d'une autre chaîne.

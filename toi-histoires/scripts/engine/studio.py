@@ -54,11 +54,14 @@ class Film:
         if st.on!=on:      # windows light up after dark
             st.f0[st.win,:4]=(1.,.62,.20,1.) if on else st.wc*[1,1,1,0];st.on=on
         if hide is not None:sv=st.f0[:,5].copy();st.hide(hide)
-        rgb,dep,_=st.render(C,L,pr,ghost=cat(*gh) if gh else None,threads=s.threads,vol=False);im=st.post(rgb,dep,C,L,focus,ap,seed,fade)
+        rgb,dep,nr=st.render(C,L,pr,ghost=cat(*gh) if gh else None,threads=s.threads,vol=False);im=st.post(rgb,dep,C,L,focus,ap,seed,fade)
         if hide is not None:st.f0[:,5]=sv;st.cache.clear()
         if contact and act:im=s._contact(im,C,act,dep,L)
-        V_=[]
+        V_=[];s.sol=(nr[...,3]==8) if st.poli else None
         for a in act:p=np.r_[a[3],[0]*(3-len(a[3]))];V_.append((project(C,p+np.array([0,0,.9]))[2],a))
+        if s.sol is not None and s.sol.any():
+            for z,a in sorted(V_,key=lambda q:-q[0]):
+                if z>.4 and not a[1].get('air'):s._reflet(im,C,a,L)
         for z,a in sorted(V_,key=lambda q:-q[0]):
             if z<.12:continue
             im=s._person(im,C,a,z,dep,L,fade)
@@ -86,6 +89,16 @@ class Film:
         m=m*ok
         if m.max()<=0:return im
         m=cv2.GaussianBlur(m,(0,0),max(1.2,W/620));m=cv2.resize(m,(W,H));ys=np.flatnonzero(m.max(1)>.004);y0,y1=ys[0],ys[-1]+1;k=1-m[y0:y1,:,None]*np.array([.92,.90,.72],'f4');im[y0:y1]=(im[y0:y1]*k).astype(np.uint8);return im
+    def _reflet(s,im,C,a,L):
+        """reflet doux du personnage dans un sol poli"""
+        n,q,f,pos,h=a[:5];t=s.T[n];H,W=im.shape[:2];p0=np.r_[pos,[0]*(3-len(pos))].astype(float)
+        if p0[2]>.06:return
+        y0=project(C,p0)[1]
+        if not -.2*H<y0<1.0*H:return
+        w,hh=W//2,H//2;C2={**C,'M':C['M'].copy(),'F':C['F']/2,'W':w,'H':hh};C2['M'][:2]*=.5;p=Pen(w,hh,2);t.draw(p,C2,{**q,'extra':None},f,pos,h);A=p.array()
+        A=cv2.GaussianBlur(A,(0,0),max(.8,W/1500));A=cv2.resize(A,(W,H));n_=int(H-y0);y1=int(y0);k=min(n_,y1)
+        if k<4:return
+        F=A[y1-k:y1][::-1].astype('f4');m=s.sol[y1:y1+k];g=np.linspace(.30,.07,k)[:,None]*(F[...,3]/255)*m[:k];im[y1:y1+k]=np.clip(im[y1:y1+k]*(1-g[...,None])+F[...,2::-1]*(g/np.maximum(F[...,3]/255,.02))[...,None]*np.array(L['mul'],'f4')*.8,0,255).astype(np.uint8)
     def _person(s,im,C,a,z,dep,L,fade=1.):
         n,q,f,pos,h=a[:5];t=s.T[n];H,W=im.shape[:2];mul=np.array(q.get('mul',L['mul']),'f4')*fade
         def layer(only=None):p=Pen(W,H,3);s._bk=t.draw(p,C,q,f,pos,h,only)['back'];return p.array()
@@ -139,6 +152,6 @@ def blink(t,s=0.):
 def ensure(place,say=print):
     """build and light a place on first use, then keep it"""
     import hashlib,importlib.util;m=importlib.import_module('sets.'+place if importlib.util.find_spec('sets.'+place) else place)
-    src=open(m.__file__,'rb').read()+open(os.path.join(os.path.dirname(HERE),'sets','parts.py'),'rb').read()+open(os.path.join(HERE,'kit.py'),'rb').read()+open(os.path.join(HERE,'art.py'),'rb').read()+(open(q,'rb').read() if os.path.exists(q:=os.path.join(os.path.dirname(HERE),'sets','objets.py')) else b'')+open(os.path.join(HERE,'bake.c'),'rb').read();h=hashlib.sha1(src).hexdigest()[:10];p=os.path.join(CACHE,f'{place}-{h}')
-    if not all(os.path.exists(p+x) for x in('.npz','_sky.npy','_lamps.npy')):say(f'  préparation du décor « {place} » (première fois seulement, 1 à 3 minutes)');bake.make(m.build(),p,sky=getattr(m,'SKY',(.7,.8,1.)),spp=int(os.environ.get('SPP',getattr(m,'SPP',40))),say=say)
+    src=open(m.__file__,'rb').read()+open(os.path.join(os.path.dirname(HERE),'sets','parts.py'),'rb').read()+open(os.path.join(HERE,'kit.py'),'rb').read()+open(os.path.join(HERE,'art.py'),'rb').read()+b''.join(open(q,'rb').read() for q in(os.path.join(os.path.dirname(HERE),'sets',z) for z in('objets.py','luxe.py','mots.py')) if os.path.exists(q))+open(os.path.join(HERE,'bake.c'),'rb').read();h=hashlib.sha1(src).hexdigest()[:10];p=os.path.join(CACHE,f'{place}-{h}')
+    if not all(os.path.exists(p+x) for x in('.npz','_sky.npy','_lamps.npy')):say(f'  préparation du décor « {place} » (première fois seulement, 1 à 4 minutes)');bake.make(m.build(),p,sky=getattr(m,'SKY',(.7,.8,1.)),spp=int(os.environ.get('SPP',getattr(m,'SPP',40))),say=say)
     return p

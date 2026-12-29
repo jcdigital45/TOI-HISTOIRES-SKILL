@@ -17,13 +17,13 @@ Skill Claude en français, par **JC DIGITAL**. Il fabrique des histoires animée
 
 ## Les personnages
 
-Au lancement, tu choisis : **blancs** (par défaut), **africains** ou **variés**.
+Au lancement, tu choisis : **blancs** (par défaut), **africains** ou **variés**. Tous portent des tenues haut de gamme : costumes, robes de soirée, blazers, boubous brodés d'or, souliers vernis.
 
 ![Personnages](images/personnages.jpg)
 
 ## Les décors
 
-Cuisine, salon, chambre, classe, épicerie, rue et terrain.
+10 lieux de luxe : cuisine et salon de villa, suite, école privée, maison de mode, avenue de prestige, club de foot, villa avec piscine, penthouse et grand restaurant.
 
 ![Décors](images/decors.jpg)
 

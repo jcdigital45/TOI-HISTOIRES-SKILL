@@ -8,11 +8,11 @@ description: Crée en français des histoires animées complètes pour YouTube (
 Tu fabriques avec l'utilisateur une vidéo d'histoire animée finie. Le format en une phrase : **le spectateur (« tu ») est le héros, une règle étrange entre dans une journée normale, et une chose visible grandit ou rétrécit** (une tête, un sac, une ombre, le héros lui-même) pour montrer que le danger approche.
 
 Trois choses font marcher ces vidéos :
-1. **Le style** : personnages plats à tête ronde et contour noir épais, dans des lieux 3D ensoleillés. Lis `references/style.md` avant de créer un personnage ou un lieu.
+1. **Le style** : personnages plats à tête ronde et contour noir épais, habillés comme des riches, dans des lieux 3D luxueux. Lis `references/style.md` avant de créer un personnage ou un lieu.
 2. **Le rythme** : voix rapide, une nouvelle image toutes les 1 à 2 secondes, mais une image **calme** : un geste, une pause, caméra presque fixe (`references/rythme.md`).
 3. **L'histoire** : accroche, règle, problèmes qui montent, choix, dernière blague préparée dès le début.
 
-Personnages, lieux et histoires sont toujours originaux. Ne dessine jamais le héros d'une chaîne existante (tête blanche sans cheveux et sweat bleu à cordons turquoise, par exemple) et ne raconte pas un de ses épisodes. Le héros fourni, **toi** (tête blanche avec une mèche en boucle, sweat orange), reste le même dans toutes les vidéos.
+Personnages, lieux et histoires sont toujours originaux. Ne dessine jamais le héros d'une chaîne existante (tête blanche sans cheveux et sweat bleu à cordons turquoise, par exemple) et ne raconte pas un de ses épisodes. Le héros fourni, **toi** (tête blanche avec une mèche en boucle, blazer orange à boutons dorés, col roulé noir, baskets blanc et or), reste le même dans toutes les vidéos.
 
 **Public :** toute la francophonie (France, Belgique, Suisse, Canada, Afrique, Antilles). Personnages par défaut : **têtes blanches**, le style du format. Les personnages africains ou variés sont une option, seulement si l'utilisateur la choisit.
 
@@ -85,6 +85,7 @@ Ne refais alors que ce plan. Si c'est la première vidéo de la chaîne, ajoute 
 Si l'utilisateur veut seulement nettoyer une voix : `python3 SKILL/scripts/histoire.py nettoyer voix.mp3 voix_rapide.mp3 --script texte.txt`. Livre un seul MP3 et les durées avant et après.
 
 ## Règles fixes
+- **Tout est luxueux.** Villas, marbre, dorures, belles voitures ; costumes, robes de soirée, blazers ; souliers vernis, escarpins ou baskets blanc et or. Rien de sale, d'usé, de cassé ni de banal, même dans une histoire de pauvreté, de peur ou d'accident : on montre le problème par l'histoire, pas par la crasse. Aucune vraie marque.
 - **Pas de sous-titres ni de texte posé sur la vidéo.** Un mot ou un nombre n'apparaît que sur un objet (montre, panneau), en français.
 - **Voix rapide, jamais calme.** Une seule respiration volontaire de 0,3 à 0,7 s avant la chute. Si la voix est déjà montée : `voice.RAPIDE=False` dans `film.py` après `from engine import voice`.
 - **La voix passe devant.** `son` règle l'équilibre tout seul (musique environ 12 dB et bruitages 13 dB sous la voix). Bruitages trop forts : `MIX=dict(bruitages=-16)`.
@@ -101,7 +102,7 @@ Si l'utilisateur veut seulement nettoyer une voix : `python3 SKILL/scripts/histo
 5. Le grand moment a-t-il son silence avant et son temps après ? La chose qui grandit ou rétrécit est-elle visible et à la bonne taille ?
 6. L'objet de la dernière blague, ou celui qui sauve la situation, apparaît-il tôt ?
 7. Le plan médian dure-t-il entre 1 et 2 s, sans plan de plus de 3,5 s, sauf choix ?
-8. Les corps ont-ils l'air humains, de face **et de profil** : bras pliés, épaules tombantes, main visible, chaussures posées ?
+8. Le lieu, les vêtements et les chaussures font-ils riche ? Rien de sale, de vide ni de banal ? Les corps ont-ils l'air humains, de face **et de profil** : bras pliés, épaules tombantes, main visible, chaussures posées ?
 9. `controle` affiche-t-il un rythme bon (mouvement 1.0 à 2.7) ? Y a-t-il des gros plans, un compteur ou un détail qui raconte sans la voix ?
 
 ## Références

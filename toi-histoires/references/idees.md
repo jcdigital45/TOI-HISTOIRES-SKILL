@@ -8,6 +8,8 @@ Demande au plus une chose : « As-tu une chaîne à me donner en exemple ? (lien
 - Avec des vidéos : mesure-les (durée des plans, débit de la voix, moment de l'accroche et du tournant) et regarde des images. N'invente aucun nombre de vues : dis d'où vient chaque chiffre, ou dis que tu ne l'as pas.
 - Rends un petit tableau : format, thème, pourquoi ça accroche.
 
+Chaque idée doit pouvoir se passer dans un cadre luxueux (villa, école privée, grand hôtel, club, penthouse) : pas de lieu sale ni pauvre.
+
 On apprend une **manière de raconter**. On ne reprend ni un épisode, ni un personnage, ni un titre.
 
 ## 2. Donner 10 idées classées

@@ -1,11 +1,13 @@
 """Surfaces imprimees et images des decors : papiers peints, carrelages, tissus, affiches, etiquettes, enseignes, tableaux.
 Tout est dessine ici, sans fichier. Un nom = une image :
   MOTIFS (se repetent)  : 'feuilles' 'fleurs' 'etoiles' 'losanges' 'ciment' 'ciment2' 'metro' 'faience' 'lambris' 'vichy' 'rayures' 'plaid' 'pois' 'bitume' 'dalles' 'crepi' 'gazon'
-  IMAGES (une fois)     : 'calendrier' 'dessin|1' 'photo|1' 'horloge' 'carte' 'emploi' 'postit|texte' 'journal' 'liste|a/b/c' 'tapis|1' 'fenetre|1' 'vitrine|pain'
+  LUXE                  : 'marbre' 'marbre_noir' 'damier' 'travertin' (polis : le sol reflete) 'chevron' 'boiserie' 'boiserie_or' 'damas' 'capitonne' 'velours' 'or' 'or_rose' 'argent' (metaux brillants) 'eau' 'pelouse' 'pierre'
+  IMAGES (une fois)     : 'calendrier' 'dessin|1' 'photo|1' 'oeuvre|0..4' 'horizon|nuit' 'horizon|jour' 'horloge' 'carte' 'emploi' 'postit|texte' 'journal' 'liste|a/b/c' 'tapis|1' 'fenetre|1' 'vitrine|pain'
                           'affiche|voyage' (voyage, concert, sport, espace, fruits, ville, animaux, film)
                           'texte|MOT|#encre|#fond' 'craie|ligne 1/ligne 2' 'etiquette|CAFE|#couleur' """
 import math,random,numpy as np,cv2,cairo
-REP=dict(feuilles=1.25,fleurs=1.1,etoiles=.8,losanges=1.6,ciment=1.25,ciment2=1.5,metro=1.6,faience=1.1,lambris=1.,vichy=3.2,rayures=2.4,plaid=1.5,pois=2.2,bitume=.22,dalles=.5,crepi=.35,gazon=.45)
+POLIS=('marbre','marbre_noir','damier','travertin','chevron','eau');METAUX=('or','or_rose','argent')
+REP=dict(marbre=.42,marbre_noir=.42,damier=.5,travertin=.42,chevron=.62,boiserie=1.,boiserie_or=1.,damas=.8,capitonne=2.6,velours=1.2,eau=.25,pelouse=.12,pierre=.4,**{'or':1.},or_rose=1.,argent=1.,feuilles=1.25,fleurs=1.1,etoiles=.8,losanges=1.6,ciment=1.25,ciment2=1.5,metro=1.6,faience=1.1,lambris=1.,vichy=3.2,rayures=2.4,plaid=1.5,pois=2.2,bitume=.22,dalles=.5,crepi=.35,gazon=.45)
 def h(c):c=c.lstrip('#');return [int(c[i:i+2],16)/255 for i in(0,2,4)]
 def toile(w,hh,fond):s=cairo.ImageSurface(cairo.FORMAT_RGB24,w,hh);c=cairo.Context(s);c.set_source_rgb(*h(fond));c.paint();c.set_line_cap(1);c.set_line_join(1);return s,c
 def fin(s):s.flush();a=np.ndarray((s.get_height(),s.get_stride()//4,4),np.uint8,s.get_data())[:,:s.get_width(),2::-1];return a.copy()
@@ -30,8 +32,60 @@ def boucle(f,N=512):
         for dx in(-N,0,N):
             for dy in(-N,0,N):c.save();c.translate(dx,dy);f(c);c.restore()
     return g
+def veines(N,fond,col,seed,n=7,ep=2.2,fin_=(1,1,1)):
+    """marbre : nuages doux et veines cassees, raccord parfait"""
+    r=np.random.default_rng(seed);z=np.zeros((N,N))
+    for o,a in((3,1.),(6,.6),(12,.35),(24,.2)):g=np.tile(r.random((o,o)),(3,3));z+=a*(cv2.resize(g,(3*N,3*N),interpolation=cv2.INTER_CUBIC)[N:2*N,N:2*N]-.5)
+    y,x=np.mgrid[0:N,0:N]/N;im=np.ones((N,N,3))*np.array(h(fond));im*=(1+.05*z)[...,None]
+    for k in range(n):
+        a,b=[(1,2),(2,1),(1,-1),(1,3),(2,-1),(3,1),(1,-2)][k%7];q=np.abs(((a*x+b*y+r.random()+z*(.30+.12*(k%3)))%1)-.5);w=ep*(1.6 if k%3==0 else .6)/N*(1+1.4*np.clip(z+.3,0,1.5));m=np.clip(1-q/w/2.2,0,1)**1.5*(.75 if k%3==0 else .38);m+=np.clip(1-q/w/16,0,1)**2*.10;m=np.clip(m*np.clip(.55+z*1.3,.0,1),0,1)[...,None];im=im*(1-m)+np.array(h(col))*m
+    return im
+def joints(im,n,al=.35,col=.45,px=2):
+    N=im.shape[0]
+    for i in range(n):
+        q=int(i*N/n)
+        for sl in(np.s_[q:q+px,:],np.s_[:,q:q+px]):im[sl]=im[sl]*(1-al)+col*al
+    return im
 def motif(nom):
-    N=512;r=random.Random(3)
+    N=512;r=random.Random(3);u8=lambda a:np.clip(a*255,0,255).astype(np.uint8)
+    if nom=='marbre':return u8(joints(veines(N,'#f7f3ec','#b9a98f',4),2,.4,.62))
+    if nom=='marbre_noir':return u8(joints(veines(N,'#1d1c22','#cdb37a',9,6,1.6),2,.5,.02))
+    if nom=='travertin':return u8(joints(veines(N,'#e8d9bf','#c9b28c',12,5,6.),2,.4,.55))
+    if nom=='damier':
+        a,b=veines(N,'#f6f2ea','#bdb09a',4),veines(N,'#24222a','#8f8778',7,5,1.6);y,x=np.mgrid[0:N,0:N];m=(((x//256)+(y//256))%2)[...,None];return u8(joints(a*(1-m)+b*m,2,.5,.35))
+    if nom=='chevron':
+        im=np.zeros((N,N,3));y,x=np.mgrid[0:N,0:N];g=np.random.default_rng(6);W=128;P=64
+        for k in range(4):
+            sl=(x//W)==k;u=x-k*W;v=(y+(u if k%2 else W-u))%N;i=v//P;t=np.array([.80,.92,1.,.86,.96,.78,.94,.88])[(i*3+k*5)%8];j=np.minimum(v%P,P-1-v%P);w=np.where((j<1.5)|(u<1.5),.62,1.);fil=1+.05*np.sin((v%P)*.55+i*2.1+.02*u*(1+i%3))+.03*np.sin(v*1.7+i);im[sl]=(np.array([1.,.94,.86])*(t*w*fil)[...,None])[sl]
+        return u8(im*.97)
+    if nom in('boiserie','boiserie_or'):
+        s,c=toile(N,N,'#ffffff');dor=nom=='boiserie_or'
+        def cadre_(x,y,w,hh,e):
+            for k,(o,co) in enumerate(((0,'#c3b8a6'),(3,'#ffffff'),(7,'#d8b25a' if dor else '#efe8dc'),(13,'#b5aa98'),(16,'#fbf7f0'))):c.rectangle(x+o,y+o,w-2*o,hh-2*o);c.set_source_rgb(*h(co));c.set_line_width(4 if k==2 else 3);c.stroke()
+        cadre_(26,22,204,468,0);cadre_(282,22,204,468,0);return fin(s)
+    if nom=='damas':
+        s,c=toile(N,N,'#ffffff')
+        def f(c):
+            for x,y in((128,128),(384,384)):
+                for sg in(-1,1):
+                    for q,L,a in((0,92,-1.15),(24,74,-.55),(50,56,.1),(-40,60,-1.4)):feuille(c,x+sg*6,y+q,L,a if sg>0 else math.pi-a,'#eadcb8')
+                    c.move_to(x,y+96);c.curve_to(x+sg*70,y+80,x+sg*84,y-20,x+sg*30,y-96);c.set_source_rgb(*h('#e9d7ab'));c.set_line_width(7);c.stroke()
+                fleur(c,x,y-88,30,'#eadcb8','#f3e6c4',8);ell(c,x,y+40,13,20,'#e2cfa0');etoile(c,x+128,y,17,'#ead9b0',4,.4)
+        boucle(f)(c);return fin(s)
+    if nom=='capitonne':
+        y,x=np.mgrid[0:N,0:N]/N*4;a,b=(x+y)/2,(x-y)/2;d=np.minimum(np.abs(a-np.round(a)),np.abs(b-np.round(b)));b_=np.hypot(a-np.round(a),b-np.round(b));l=.74+.30*np.clip(d/.30,0,1)**.6+.08*np.sin(np.pi*2*(b-np.floor(b)));l=np.where(b_<.055,.62,l);return u8(np.repeat(l[...,None],3,2))
+    if nom=='velours':return u8(np.repeat((.97+.05*np.sin(np.mgrid[0:N,0:N][1]/N*2*np.pi*2)+.02*np.random.default_rng(3).normal(size=(N,N)))[...,None],3,2))
+    if nom in METAUX:return np.full((64,64,3),255,np.uint8)
+    if nom=='eau':
+        g=np.random.default_rng(8);y,x=np.mgrid[0:N,0:N]/N;z=sum(np.sin(2*np.pi*(a*x+b*y)+p)/(1+i*.25) for i,(a,b,p) in enumerate(((1,2,.3),(3,1,1.7),(2,-3,2.),(4,3,.8),(-3,4,4.),(5,-2,2.7))));l=np.clip(1-np.abs(z)/.55,0,1)**3;return u8(np.stack([.42+.45*l,.86+.14*l,.95+.05*l],2))
+    if nom=='pelouse':
+        im=np.ones((N,N,3));y,x=np.mgrid[0:N,0:N];im*=np.where((x//128)%2,1.,.90)[...,None];im*=(1+.05*np.random.default_rng(5).normal(size=(N,N)))[...,None];return u8(im*.95)
+    if nom=='pierre':
+        im=veines(N,'#f4ecdd','#e0d2b8',15,3,9.)
+        for j in range(4):
+            im[j*128:j*128+3]*=.80
+            for i in range(3):q=(i*256+(j%2)*128)%N;im[j*128:j*128+128,q:q+3]*=.84
+        return u8(im)
     if nom=='feuilles':
         s,c=toile(N,N,'#ffffff')
         for x in(0,256):c.rectangle(x,0,96,N);c.set_source_rgb(*h('#f1e7d2'));c.fill();[(c.rectangle(x+q,0,5,N),c.set_source_rgb(*h('#e0cfae')),c.fill()) for q in(0,91)]
@@ -94,11 +148,6 @@ def motif(nom):
         s,c=toile(N,N,'#e2dcd6');[ell(c,i*128+(j%2)*64,j*128,26,26,'#ffffff') for i in range(5) for j in range(5)];return fin(s)
     if nom=='bitume':
         s,c=toile(1024,1024,'#e6e4e6')
-        for _ in range(7):x,y=r.uniform(100,800),r.uniform(100,800);c.rectangle(x,y,r.uniform(60,190),r.uniform(40,120));v=r.uniform(.72,.84);c.set_source_rgb(v,v,v);c.fill()
-        for _ in range(6):
-            x,y=r.uniform(150,850),r.uniform(150,850);c.move_to(x,y)
-            for _ in range(9):x+=r.uniform(-45,45);y+=r.uniform(-45,45);c.line_to(x,y)
-            c.set_source_rgba(.25,.24,.28,.55);c.set_line_width(2.5);c.stroke()
         im=bruit(fin(s),.16,5);g=np.random.default_rng(1).normal(0,9,im.shape[:2])[...,None];return np.clip(im+g,0,255).astype(np.uint8)
     if nom=='dalles':
         s,c=toile(N,N,'#a8a29a')
@@ -121,7 +170,36 @@ def dessin_enfant(c,W,H,n):
     elif n%3==1:
         for x,k,col in((.24,1.,'#5b86b8'),(.45,.8,'#c8503c'),(.64,.6,'#e3a53c')):ell(c,W*x,H*(.78-.34*k),W*.075*k,W*.075*k,'#f6d9bd');tr([(W*x,H*(.78-.27*k)),(W*x,H*(.78-.12*k))],col);tr([(W*(x-.06*k),H*(.78-.2*k)),(W*(x+.06*k),H*(.78-.2*k))],col);tr([(W*(x-.04*k),H*.78),(W*x,H*(.78-.12*k)),(W*(x+.04*k),H*.78)],col)
     else:ell(c,W*.40,H*.60,W*.18,H*.12,'#c79ad0');ell(c,W*.58,H*.48,W*.09,W*.09,'#c79ad0');[tr([(W*x,H*.66),(W*x,H*.80)],'#a878b4') for x in(.30,.40,.50)];ell(c,W*.61,H*.47,W*.014,W*.014,'#2a2340')
+def oeuvre(n):
+    """tableaux originaux : formes simples, or et couleurs profondes"""
+    W,H=512,640;r=random.Random(n+11);F_=(('#1f3a4d','#d9b25c','#c4573f','#f1e4cc'),('#f1e6d2','#1f4a43','#d9b25c','#a8443a'),('#5a2338','#e6c06a','#f0d8c4','#22304a'),('#efe3cf','#27344f','#cf8a4a','#d9b25c'),('#17483f','#e6c06a','#f3ead8','#c96a4a'))[n%5];s,c=toile(W,H,F_[0])
+    if n%5==0:ell(c,330,190,96,96,F_[1]);[poly(c,[(0,H),(0,q),(W*.3,q-90),(W*.6,q+30),(W,q-50),(W,H)],co) for q,co in((430,F_[2]),(500,F_[3]),(570,F_[0]))]
+    elif n%5==1:[(c.arc(256,400,R,math.pi,0),c.set_source_rgb(*h(F_[1+i%3])),c.set_line_width(34),c.stroke()) for i,R in enumerate((60,110,160,210))];ell(c,256,120,46,46,F_[2])
+    elif n%5==2:[feuille(c,256,560,150+i*42,-1.57+(i-3)*.34,F_[1+i%3]) for i in range(7)];ell(c,256,150,60,60,F_[1])
+    elif n%5==3:
+        for i in range(26):c.move_to(-20,60+i*22);c.curve_to(W*.3,60+i*22-90+r.random()*40,W*.6,60+i*22+90,W+20,40+i*22);c.set_source_rgb(*h(F_[1+i%3]));c.set_line_width(7);c.stroke()
+    else:ell(c,190,240,130,130,F_[1]);ell(c,320,380,130,130,F_[3]);ell(c,250,310,60,60,F_[2]);c.rectangle(40,560,W-80,8);c.set_source_rgb(*h(F_[1]));c.fill()
+    return fin(s)
+def horizon(nuit):
+    """grande ville au loin, vue de tres haut"""
+    W,H=2048,1024;s,c=toile(W,H,'#0e1838' if nuit else '#f3b98a');g=cairo.LinearGradient(0,0,0,H)
+    for q,co in(((0,'#0b1230'),(.5,'#27356f'),(.85,'#8a5f8f'),(1,'#d98f7a')) if nuit else ((0,'#5f8fc4'),(.55,'#f0c39a'),(1,'#f7dcb4'))):g.add_color_stop_rgb(q,*h(co))
+    c.set_source(g);c.paint();r=random.Random(4)
+    if nuit:[ell(c,r.uniform(0,W),r.uniform(0,H*.45),1.6,1.6,'#ffffff') for _ in range(120)];ell(c,1560,170,52,52,'#fff3d0')
+    for k,(co,fe,hm) in enumerate((('#3b4684','#e9b77a',.42),('#26305f','#ffd48a',.58),('#151c40','#ffdf9e',.50)) if nuit else (('#c9a9a4','#f6dcb6',.42),('#94859c','#fbe6bd',.58),('#5f5f80','#ffe9ba',.50))):
+        x=-20
+        while x<W:
+            w=r.randint(54,120);t=int(H*r.uniform(hm*.45,hm));c.rectangle(x,H-t,w,t);c.set_source_rgb(*h(co));c.fill()
+            if r.random()<.3:poly(c,[(x+w*.2,H-t),(x+w*.5,H-t-r.randint(40,110)),(x+w*.8,H-t)],co)
+            if r.random()<.25:c.rectangle(x+w/2-2,H-t-70,4,70);c.set_source_rgb(*h(co));c.fill()
+            for i in range(int(w/15)):
+                for j in range(int(t/20)):
+                    if r.random()<(.42 if nuit else .30):c.rectangle(x+6+i*15,H-t+9+j*20,7,10)
+            c.set_source_rgba(*h(fe),.55+.2*k);c.fill();x+=w+r.randint(-6,10)
+    return fin(s)
 def image(nom):
+    if nom.startswith('oeuvre|'):return oeuvre(int(nom.split('|')[1]))
+    if nom.startswith('horizon|'):return horizon(nom.endswith('nuit'))
     P=nom.split('|');k=P[0];a=P[1:]
     if k=='horloge':
         s,c=toile(512,512,'#f7f1e4');ell(c,256,256,250,250,'#f7f1e4')

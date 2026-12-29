@@ -21,7 +21,7 @@ Repérées sur les vidéos les plus vues du format. Choisis celle qui montre le 
 - **Visages** : 1 ou 2, chacun 35 à 60 % de la hauteur. Yeux immenses, bouche grande ouverte ou sourire malin, joues roses, gouttes de sueur. Jamais un visage neutre.
 - **Le héros blanc et simple contre des seconds rôles très détaillés** (cheveux brillants, cils, expressions de manga) : ce contraste attire l'œil.
 - **Couleurs** vives et opposées : bleu électrique contre jaune, orange ou rose. Pas de beige, de gris ni de brun terne.
-- **Décor** reconnaissable en 2 ou 3 formes, rempli, lumineux, sans gêner les visages.
+- **Décor luxueux** (marbre, or, villa, belle voiture), reconnaissable en 2 ou 3 formes, rempli, lumineux, sans gêner les visages.
 - **Texte** : 0 à 4 mots, énormes, italiques, penchés, blanc et jaune, contour noir très épais. Il ajoute une information que le titre ne dit pas. Une flèche si besoin.
 - **Coin en bas à droite** libre pour la durée.
 - **Mains** rondes et souples, quatre doigts.
@@ -44,9 +44,10 @@ Prompt (en anglais, plus fiable ; seul le texte affiché est en français) :
 
 ```text
 Create a viral YouTube thumbnail, full-bleed 16:9 landscape, ultra high resolution 4K UHD 3840x2160, razor-sharp clean line art, no blur, no noise, no compression artifacts.
-REFERENCES: first attached image = the exact characters (keep heads, hair, clothes and colors); second attached image = drawing style and finish only, do not copy its scene.
+REFERENCES: first attached image = the exact characters (keep heads, hair, clothes, shoes and colors); second attached image = drawing style and finish only, do not copy its scene nor its clothes.
 STYLE: glossy anime-influenced comic illustration, very bold black ink contours, hard cel shading plus shiny highlights, bright rim light, NEON-SATURATED candy colors, zero beige, zero grey, zero muted tones, dense crisp detail, high contrast, exaggerated expressive faces.
-HERO (original character): cartoon boy with a perfectly round, plain white ball head, ONE small black curl of hair on top, thick black eyebrows, no nose, no ears, bright ORANGE hoodie with cream cords, dark teal trousers, plump white four-finger cartoon hands, natural human body: sloping shoulders, bent elbows, fabric folds, chunky white sneakers.
+HERO (original character): cartoon boy with a perfectly round, plain white ball head, ONE small black curl of hair on top, thick black eyebrows, no nose, no ears, bright ORANGE tailored blazer with shiny gold buttons over a black turtleneck, gold watch, navy tailored trousers, plump white four-finger cartoon hands, natural human body: sloping shoulders, bent elbows, fabric folds, premium white-and-gold sneakers.
+LUXURY: every character wears immaculate high-end clothes (tailored suits, silk evening dresses, gold jewelry, polished shoes); every place is a rich, spotless, brand-new interior or villa with marble, gold trim and chandeliers. Nothing dirty, worn or poor. No real brand.
 SCENE: [the exact instant; who is left, who is right, who looks at what; one giant clue].
 FACES: [exact emotion of each face: eyes, mouth, eyebrows, sweat, blush].
 BACKGROUND: [place in 3 bright shapes, two opposite colors].
@@ -58,7 +59,7 @@ Distribution africaine ou variée : change la description du héros et des proch
 
 Exemple d'invite finie (celle de `exemple-miniature.jpg`, scène seulement) :
 ```text
-SCENE: split screen with a thick white diagonal line. LEFT, night, electric blue and purple bedroom: the boy lies in bed, lazy smug half-closed eyes, holding a phone, a white speech bubble says "J'ARRIVE !". RIGHT, bright yellow and orange kitchen: his furious mother (brown bun with loose strands, red sweater, huge glaring eyes, gritted teeth) holds the same boy, now tiny as a toy, in her open palm; he screams and sweats; a yellow arrow points at him.
+SCENE: split screen with a thick white diagonal line. LEFT, night, electric blue and purple luxury bedroom with a tufted gold-trimmed bed and a chandelier: the boy lies in bed, lazy smug half-closed eyes, holding a phone, a white speech bubble says "J'ARRIVE !". RIGHT, bright emerald and gold marble kitchen in a villa: his furious mother (brown bun with loose strands, ruby red silk evening dress, pearl necklace, gold earrings, huge glaring eyes, gritted teeth) holds the same boy, now tiny as a toy, in her open palm; he screams and sweats; a yellow arrow points at him.
 TEXT: "JOUR 1" in white at the top left, "JOUR 3" in yellow at the top right, huge heavy italic comic lettering, very thick black outline.
 ```
 
@@ -66,7 +67,7 @@ TEXT: "JOUR 1" in white at the top left, "JOUR 3" in yellow at the top right, hu
 Regarde l'image, puis imagine-la en 160 x 90 :
 1. Comprend-on l'idée sans le titre ?
 2. Le texte est-il exact, accents et apostrophes compris ?
-3. Le héros a-t-il sa mèche et son sweat orange ? Pas de tête blanche nue avec un sweat bleu : c'est le héros de la chaîne TOI.
+3. Le héros a-t-il sa mèche et son blazer orange ? Tout fait-il riche et propre ? Pas de tête blanche nue avec un sweat bleu : c'est le héros de la chaîne TOI.
 4. Mains, bras et pieds naturels, une seule fois chaque personnage (sauf avant / après), coin en bas à droite libre ?
 5. Les couleurs claquent-elles à côté d'autres miniatures ?
 
