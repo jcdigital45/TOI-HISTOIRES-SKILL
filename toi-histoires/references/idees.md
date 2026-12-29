@@ -3,7 +3,7 @@ Un sujet pris au hasard donne souvent une vidéo que personne n'ouvre. Cherche d
 
 ## 1. Regarder ce qui marche
 Demande au plus une chose : « As-tu une chaîne à me donner en exemple ? (lien, captures ou vidéos). Sinon, écris NON. »
-- Avec la recherche web : lis les titres les plus vus et les plus récents du genre. Note le **format** (« Et si... », « Dans cette ville, il est interdit de... », secret caché, pouvoir qui se retourne) et le **thème** (école, famille, sport, argent, peur).
+- Avec la recherche web : lis les titres les plus vus et les plus récents du genre. Note le **format** (ville interdite, secret de famille, force cachée, défi, pouvoir qui se retourne) et le **thème** (école, famille, sport, argent, peur).
 - YouTube demande souvent une connexion : le lien peut ne pas s'ouvrir. N'insiste pas. Demande une **capture d'écran de l'onglet « Populaires »**, ou 1 à 3 vidéos en fichier.
 - Avec des vidéos : mesure-les (durée des plans, débit de la voix, moment de l'accroche et du tournant) et regarde des images. N'invente aucun nombre de vues : dis d'où vient chaque chiffre, ou dis que tu ne l'as pas.
 - Rends un petit tableau : format, thème, pourquoi ça accroche.
@@ -11,8 +11,9 @@ Demande au plus une chose : « As-tu une chaîne à me donner en exemple ? (lien
 On apprend une **manière de raconter**. On ne reprend ni un épisode, ni un personnage, ni un titre.
 
 ## 2. Donner 10 idées classées
+**Lis d'abord `references/titres.md`** : 3 titres « Et si » au plus, 6 familles au moins, deux voisins jamais du même modèle.
 Pour chacune, en 5 lignes courtes, la meilleure en premier :
-1. **Titre** (60 caractères au plus) et **note sur 100**
+1. **Titre**, **note sur 100** et sa famille entre parenthèses
 2. **Histoire** : une phrase avec « mais »
 3. **Première phrase** de la vidéo, mot pour mot
 4. **Pourquoi ça peut marcher**

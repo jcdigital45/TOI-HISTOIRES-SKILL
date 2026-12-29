@@ -1,6 +1,6 @@
 ---
 name: toi-histoires
-description: Crée en français des histoires animées complètes pour YouTube (16:9) où le spectateur, « tu », est le héros - personnages dessinés dans des décors 3D, voix rapide sans silences, musique, bruitages, vidéo MP4, miniature, titre et description. Comédie, horreur, émotion, suspense, action ou amour. À utiliser pour « TOI Histoire(s) », « Et si tu... », « Imagine que... », toute vidéo d'histoire animée, un script à mettre en vidéo, une voix off à rendre rapide, ou NOUVEAU après une vidéo.
+description: Crée en français des histoires animées complètes pour YouTube (16:9) où le spectateur, « tu », est le héros - personnages dessinés dans des décors 3D, voix rapide sans silences, musique, bruitages, vidéo MP4, miniature, titre et description. Comédie, horreur, émotion, suspense, action ou amour. À utiliser pour « TOI Histoire(s) », « Et si tu... », « Imagine que... », toute vidéo d'histoire animée, un script à mettre en vidéo, une voix off à rendre rapide, ou NOUVEAU après une vidéo. Pour une vidéo en allemand, utiliser toi-histoires-allemand.
 ---
 
 # TOI Histoires
@@ -32,7 +32,7 @@ Le message final doit être `INSTALLATION TERMINEE.` (voix de brouillon : enviro
 > Qu'est-ce que tu as déjà ?
 > A) Un script prêt  B) Un sujet  C) Rien, propose-moi des idées  D) Une voix off
 
-A : ne change pas un mot ; signale les erreurs et laisse-le décider. C : lis `references/idees.md`, puis donne 10 idées classées (note, histoire, première phrase, pourquoi, risque) ; il répond par un numéro. D : passe à l'étape 4 ; si le script manque, transcris la voix.
+A : ne change pas un mot ; signale les erreurs et laisse-le décider. C : lis `references/idees.md` et `references/titres.md`, puis donne 10 idées classées (note, histoire, première phrase, pourquoi, risque) **avec des titres de familles variées : 3 « Et si » au plus** ; il répond par un numéro. D : passe à l'étape 4 ; si le script manque, transcris la voix.
 
 ### 2. Durée, genre, personnages
 Demande la durée (30 s, 1 min, 2 min, plus long) et le genre (comédie, horreur, émotion, suspense, action, amour, mélange). Puis :
@@ -76,7 +76,7 @@ python3 SKILL/scripts/histoire.py controle mon-histoire
 Lis `references/miniature.md`. Donne **toujours 2 invites 4K complètes à copier** (une par bloc, prêtes à coller dans ChatGPT ou Gemini), avec `casting.jpg` et `assets/exemple-miniature.jpg` à joindre. Jamais une capture du film avec du texte. Si un générateur est connecté, propose de créer l'image en annonçant le prix.
 
 ### 6. Livraison
-Regarde 6 à 10 images du fichier final, puis envoie la vidéo, avec les 2 invites de miniature, **titre** (60 caractères au plus), **description** (2 à 4 lignes, sans révéler la chute) et **mots-clés**, chacun dans son bloc. Demande une écoute avant publication, puis dis :
+Regarde 6 à 10 images du fichier final, puis envoie la vidéo, avec les 2 invites de miniature, **3 titres de familles différentes** (`references/titres.md`), **description** (2 à 4 lignes, sans révéler la chute) et **mots-clés**, chacun dans son bloc. Demande une écoute avant publication, puis dis :
 
 > Quelque chose te gêne ? Écris 3 choses : **à quelle seconde**, **ce qui ne va pas**, et « **garde tout le reste** ».
 
@@ -108,6 +108,7 @@ Si l'utilisateur veut seulement nettoyer une voix : `python3 SKILL/scripts/histo
 | Fichier | Quand |
 |---|---|
 | `references/idees.md` | chercher une idée, étudier une chaîne |
+| `references/titres.md` | **avant toute idée et tout titre** : 12 familles de titres |
 | `references/histoire.md` | script |
 | `references/longues-videos.md` | plus de 3 minutes |
 | `references/style.md` | personnages, lieux, lumière |

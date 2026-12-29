@@ -1,7 +1,13 @@
 # Écrire l'histoire
 
 ## La méthode
-- **« Tu » est le héros.** La première phrase pose une question impossible : « Et si... », « Imagine que... ».
+- **« Tu » est le héros.** La première phrase pose une situation impossible. **Varie les débuts** d'une vidéo à l'autre, selon la famille du titre (`references/titres.md`) :
+  - la règle : « Dans cette ville, dire merci coûte 1 an de prison. »
+  - l'action en cours : « Tu cours. Derrière toi, 40 grand-mères. »
+  - le secret : « Ton grand-père triche aux cartes. Pour te faire gagner. »
+  - le compte : « Il te reste 9 mots pour la journée. »
+  - la parole : « "Ne réponds pas", dit ta mère. Trop tard. »
+  - la question : « Et si chaque mot te coûtait 1 euro ? »
 - **Tout de suite dans l'action.** Pas de bonjour ni de nom de chaîne.
 - **Une seule règle, née du quotidien** : école, famille, repas, sommeil, téléphone, argent.
 - **Des marches que l'on peut compter** : 1er, 2e, 3e mensonge. Chaque marche est une petite scène avec sa blague.
@@ -50,9 +56,11 @@ Mélange : un genre domine, l'autre n'apparaît qu'au tournant ou à la fin.
 **Une histoire ennuyeuse tue un beau dessin animé.** Avant de donner le script, relis-le comme un spectateur pressé : si une phrase peut partir sans rien casser, enlève-la.
 
 ## Exemples d'idées (invente les tiennes)
-- Et si, à chaque faux « j'arrive », tu rapetissais ? (exemple fourni)
-- Et si chaque mot que tu dis te coûtait 100 francs ?
-- Et si tout ce que tu oublies disparaissait vraiment ?
-- Et si ton ombre vivait 5 minutes en avance sur toi ?
-- Et si ta grand-mère cachait un secret dans chaque repas ?
+- Chaque fois que tu dis « j'arrive » sans bouger, tu rapetisses. (exemple fourni)
+- Dans cette ville, chacun a 100 mots par jour. Il t'en reste 3.
+- Ta grand-mère cache un secret dans chaque repas.
+- Tout ce que tu oublies disparaît vraiment. Ce matin, tu as oublié ton frère.
+- Ton ombre vit 5 minutes en avance sur toi. Et là, elle court.
 - La nuit, si on appelle ton nom, ne te retourne pas.
+- Tout le monde te croit nul en foot. L'entraîneur adverse, lui, te reconnaît.
+- Et si tu pouvais acheter le temps des autres ?

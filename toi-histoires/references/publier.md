@@ -13,4 +13,4 @@ YouTube peut ajouter seul une piste dans une autre langue. C'est gratuit et cela
 Une histoire dessinée et clairement irréelle n'a en général pas besoin de l'étiquette « contenu modifié ». Elle devient nécessaire si une scène peut passer pour vraie, ou si la voix imite une personne réelle.
 
 ## Avant de publier
-Écouter une fois en entier, vérifier la miniature en petit sur un téléphone, titre de 60 caractères au plus. Publier régulièrement compte plus qu'une vidéo parfaite.
+Écouter une fois en entier, vérifier la miniature en petit sur un téléphone, titre court et varié (`references/titres.md`). Publier régulièrement compte plus qu'une vidéo parfaite.

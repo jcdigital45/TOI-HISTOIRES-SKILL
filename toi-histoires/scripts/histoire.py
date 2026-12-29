@@ -17,7 +17,7 @@
  miniature DOSSIER 5.2 ["TEXTE COURT"] [mot en jaune] [gauche|droite]                 -> miniature.jpg (1280x720)"""
 import sys,os,re,time,json,importlib.util,subprocess,math,glob,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
-NEED=dict(numpy='numpy',scipy='scipy',cv2='opencv-python-headless',cairo='pycairo',xatlas='xatlas',onnxruntime='onnxruntime',piper='piper-tts',num2words='num2words',imageio_ffmpeg='imageio-ffmpeg')
+NEED=dict(numpy='numpy',scipy='scipy',cv2='opencv-python-headless',cairo='pycairo',xatlas='xatlas',onnxruntime='onnxruntime',piper='piper-tts<2',num2words='num2words',imageio_ffmpeg='imageio-ffmpeg')
 def setup():
     miss=[p for m,p in NEED.items() if importlib.util.find_spec(m) is None]
     if miss:
