@@ -116,7 +116,7 @@ def rendu(d):
     if '--refaire' in sys.argv:      # redraw only some shots after a change:  --refaire s3,s7
         q=opt('--refaire').split(',');a=0.
         for nm,b in F.cuts:
-            if nm in q or any(re.fullmatch(r'[\d.]+',z) and a<=float(z)<b for z in q):print('à refaire :',nm);[os.path.exists(p) and os.remove(p) for p in(f'{out}/{i:06d}.jpg' for i in range(int(round(a*30)),int(round(b*30))))]
+            if nm in q or any(re.fullmatch(r'[\d.]+',z) and a<=float(z)<b for z in q):print('à refaire :',nm);[os.path.exists(p) and os.remove(p) for p in(f'{out}/{i:06d}.jpg' for i in range(int(a*30),math.ceil(b*30)+1))]
             a=b
     dead=time.time()+bud;t0=time.time();n0=len(glob.glob(out+'/*.jpg'))
     while time.time()<dead and len(glob.glob(out+'/*.jpg'))<T:
