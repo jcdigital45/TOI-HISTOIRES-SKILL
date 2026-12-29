@@ -22,6 +22,12 @@ Noms : toi, maman, papa, ami, amie, prof, mamie, papi, voisin. Un mot change tou
 
 Le héros `toi` mesure `.8` (enfant) ; `s.T['toi'].size=1` pour un adulte. Ne change ni sa coiffure ni son blazer orange dans une même série. Ne lui donne jamais une tête blanche sans mèche avec un sweat bleu : c'est le héros de la chaîne TOI.
 
+**Animaux** (`engine/animaux.py`) : un chien et un chat qui jouent comme des personnes, collier et noeud papillon.
+```python
+def people(s): return {**distribution(STYLE,'toi'),'rex':Animal('rex','chien'),'mou':Animal('mou','chat',size=.74,collier='#1d5a8a')}
+```
+Réglages : `col` (pelage), `ventre`, `collier`, `noeud=False` (médaille), `lunettes`, `size` (3 = géant). Poses : `assis_(t)`, `quatre(t)`, `trotte(t*1.2)`, `patte(t,1)`, `couche(t)`, `ordre(t)`, avec `head=(yaw,pitch,roll)`. Mêmes visages que les humains. Caméra : `s.cadre(pos,s.T['rex'].cadre,'visage',...)`. Un animal **blasé** qui commande est plus drôle qu'un animal qui s'agite. Exemple : `exemples/patron`.
+
 **Garde-robe de luxe** (tout est déjà choisi dans la distribution ; pour un nouveau personnage, prends dans cette liste)
 - Homme : `top='costume'` (revers satin, cravate et pochette dorées ; `cou='papillon'` pour un nœud, `cou='ouvert'` sans cravate) avec `bottom='costume'` de la même couleur, `soulier='cuir'`, `acc=('montre',)`.
 - Jeune : `top='blazer'` (col roulé `inner`, boutons dorés, `revers` d'une autre couleur) avec pantalon `costume` ; baskets blanc et or, sans rien demander.

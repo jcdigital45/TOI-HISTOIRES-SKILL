@@ -27,6 +27,15 @@ Au lancement, tu choisis : **blancs** (par défaut), **africains** ou **variés*
 
 ![Décors](images/decors.jpg)
 
+## Animaux, gros plans et plusieurs voix
+
+- Un chien et un chat qui jouent comme des personnes : [voir la démo « Le patron »](images/demo-le-patron.mp4)
+- Très gros plans d'objets en or : montre, téléphone, carte
+- Script à plusieurs voix, prêt pour Text to Dialogue d'ElevenLabs
+- Contrôle automatique : têtes coupées, personnages coincés dans un meuble
+
+![Gros plans](images/gros-plans.jpg)
+
 ## Installation
 
 1. Télécharge le fichier [`toi-histoires.skill`](toi-histoires.skill).

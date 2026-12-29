@@ -49,15 +49,15 @@ Compte 200 mots par minute. Sois honnête sur l'attente : environ 20 minutes de 
 ### 3. Script
 Lis `references/histoire.md`. Choisis la règle et la chose qui change, puis donne le script dans **un seul bloc à copier : uniquement les mots à prononcer**. Pas de titre, de nom de personnage, de minutage ni d'indication ; nombres en chiffres (25 ans, 10 000 francs). Termine par :
 
-> A) J'envoie ma voix off (un seul MP3)  B) Mets la voix de brouillon  C) Une voix différente par personnage  D) Je veux changer quelque chose
+> A) J'envoie ma voix off (un seul MP3)  B) Mets la voix de brouillon  C) Plusieurs voix, une par personnage  D) Je veux changer quelque chose
 
-Pour B, préviens que la voix est gratuite mais moins vivante. Pour C, donne un bloc par personnage ; les balises d'émotion sont une option (« Une voix par personnage » dans `references/voix-musique-sons.md`).
+Pour B, préviens que la voix est gratuite mais moins vivante. Pour C, donne le script **en boîtes numérotées dans l'ordre de l'histoire** (commande `dialogue`) : un seul MP3 à la fin, avec toutes les voix (« Plusieurs voix, un seul MP3 » dans `references/voix-musique-sons.md`) ; les balises d'émotion sont une option (« Balises d'émotion » dans `references/voix-musique-sons.md`).
 
 ### 4. Dès que la voix est choisie : tout, d'une traite
 Ne demande plus aucune validation : va jusqu'au MP4.
 
 1. **Voix rapide.** Mets le nom du fichier dans `film.py` : `MP3='voix.mp3'`. La commande `voix` coupe seule les silences à 0,12 s, accélère si la voix reste sous 200 mots par minute (x1,25 au plus, timbre conservé), puis retrouve chaque mot. Détails : `references/voix-musique-sons.md`.
-2. **Personnages, plans.** Lis `references/style.md`, `references/film.md` et `references/camera.md`, ouvre `exemples/menteur/film.py` (histoire complète de 20 s), écris ton `film.py`.
+2. **Personnages, plans.** Lis `references/style.md`, `references/film.md` et `references/camera.md`, ouvre `exemples/menteur/film.py` (histoire complète de 20 s) et `exemples/patron/film.py` (animaux et très gros plans), écris ton `film.py`.
 ```bash
 python3 SKILL/scripts/histoire.py voix     mon-histoire    # temps de chaque phrase -> écrire `cuts`
 python3 SKILL/scripts/histoire.py casting  mon-histoire    # tous les personnages
@@ -98,7 +98,7 @@ Si l'utilisateur veut seulement nettoyer une voix : `python3 SKILL/scripts/histo
 1. L'image seule montre-t-elle ce que dit la phrase ?
 2. Le visage est-il grand, entier, sans main ni objet devant les yeux ?
 3. Les regards vont-ils vers la bonne personne ? Les pieds sont-ils visibles et posés, pas enfoncés dans un tapis ?
-4. Deux plans voisins ont-ils une taille, un côté ou une hauteur différents ?
+4. Un **très gros plan d'objet** (montre, téléphone, carte) toutes les 8 à 10 s environ ? Deux plans voisins ont-ils une taille, un côté ou une hauteur différents ?
 5. Le grand moment a-t-il son silence avant et son temps après ? La chose qui grandit ou rétrécit est-elle visible et à la bonne taille ?
 6. L'objet de la dernière blague, ou celui qui sauve la situation, apparaît-il tôt ?
 7. Le plan médian dure-t-il entre 1 et 2 s, sans plan de plus de 3,5 s, sauf choix ?

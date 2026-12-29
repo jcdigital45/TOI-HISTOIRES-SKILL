@@ -7,6 +7,7 @@
  textes DOSSIER        un texte par personnage à coller dans un générateur de voix  [--emotions] -> textes/
  suite ANCIEN NOUVEAU  crée la partie suivante d'une longue vidéo : mêmes personnages, mêmes lieux
  assembler SORTIE.mp4 PARTIE1 PARTIE2 ...   colle les parties finies en une seule vidéo
+ dialogue DOSSIER      script en boîtes, à plusieurs voix, pour Text to Dialogue d'ElevenLabs   [--emotions]
  casting DOSSIER       planche de tous les personnages                               -> casting.jpg
  image DOSSIER 3.2 7.5 images fixes à ces secondes                                    -> image.jpg
  bande DOSSIER s4      un plan en 8 images, pour juger le mouvement                   -> bande.jpg
@@ -50,6 +51,22 @@ def textes(d):
     m=load(d);from engine.voice import qui;os.makedirs('textes',exist_ok=True);P={};E='--emotions' in sys.argv
     for i,t,*o in m.LINES:e=(o[0] if o else {}).get('emotion');P.setdefault(qui(o),[]).append((f'[{e}] ' if E and e else '')+t)
     for k,L in P.items():f='textes/'+re.sub(r'\W+','_',k)+('_emotions' if E else '')+'.txt';open(f,'w',encoding='utf8').write('\n\n'.join(L)+'\n');print(f'\n=== {k} ({len(L)} phrases) -> {f}\n'+'\n\n'.join(L))
+def dialogue(d,maxi=1900):
+    """le script en boites, une par prise de parole, dans l'ordre de l'histoire : pour Text to Dialogue d'ElevenLabs"""
+    m=load(d);from engine.voice import qui;B=[];E='--emotions' in sys.argv
+    for i,t,*o in m.LINES:
+        k=qui(o);e=(o[0] if o else {}).get('emotion');t=(f'[{e}] ' if E and e else '')+t
+        if B and B[-1][0]==k and len(B[-1][1])+len(t)<maxi*.6:B[-1][1]+=' '+t
+        else:B.append([k,t])
+    parts=[[]];n=0
+    for b in B:
+        if parts[-1] and n+len(b[1])>maxi:parts.append([]);n=0
+        parts[-1].append(b);n+=len(b[1])
+    i=0
+    for j,p in enumerate(parts):
+        print(f'\n##### PARTIE {j+1} / {len(parts)} ({sum(len(b[1]) for b in p)} caracteres)')
+        for k,t in p:i+=1;print(f'\n{i}. {k.upper()}\n{t}')
+    print('\nVoix :',', '.join(sorted({b[0] for b in B})))
 def suite(a,b):
     if os.path.exists(os.path.join(b,'film.py')):print('Ce dossier existe déjà :',b);return 1
     shutil.copytree(a,b,dirs_exist_ok=True,ignore=lambda r,n:[x for x in n if re.match(r'(voix.*|frames\d+|textes|__pycache__|mix\.wav|stems\.json|.*\.(mp4|mp3|wav|m4a|jpg))$',x)]);f=os.path.join(b,'film.py');s=open(f,encoding='utf8').read();s=re.sub(r"^NOM\s*=.*$",f'NOM={os.path.basename(os.path.abspath(b))!r}',s,count=1,flags=re.M);open(f,'w',encoding='utf8').write(s);print('->',os.path.abspath(f),"\nGarde `people`, STYLE et les lieux. Remplace LINES, MP3, cuts, END, les plans, music et sound.")
@@ -177,4 +194,4 @@ if __name__=='__main__':
     if c=='image':image(d,[float(x) for x in a[2:] if not x.startswith('-')])
     elif c=='bande':bande(d,a[2])
     elif c=='miniature':miniature(d,float(a[2]),*a[3:6])
-    else:sys.exit(dict(voix=voix,textes=textes,casting=casting,planche=planche,son=son,rendu=rendu,controle=controle)[c](d) or 0)
+    else:sys.exit(dict(voix=voix,textes=textes,dialogue=dialogue,casting=casting,planche=planche,son=son,rendu=rendu,controle=controle)[c](d) or 0)

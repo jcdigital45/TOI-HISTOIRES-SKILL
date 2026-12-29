@@ -7,7 +7,17 @@ Encore plus rapide : lance d'abord `nettoyer voix.mp3 voix2.mp3 --script texte.t
 
 Avec une voix aussi serrée, place les respirations dans l'image, pas dans la voix. La voix finie ne bouge plus : tout se cale dessus.
 
-## Une voix par personnage
+## Plusieurs voix, un seul MP3 (le plus simple)
+`histoire.py dialogue mon-histoire` donne le script en boîtes, une par prise de parole, dans l'ordre. ElevenLabs les lit d'une traite avec **Text to Dialogue** (modèles Eleven v3 et v4) et rend un seul MP3.
+
+À donner à l'utilisateur : d'abord un petit tableau (personnage, genre et âge de la voix à choisir, façon de parler), puis chaque boîte dans **son propre bloc à copier**, avec au-dessus son numéro et le nom. Dans le bloc : seulement les mots à dire. Mode d'emploi en 3 lignes :
+1. Ouvre Text to Dialogue dans ElevenLabs.
+2. Ajoute une boîte par numéro, choisis la voix, colle le texte. Un personnage garde toujours la même voix.
+3. Génère, télécharge le MP3 et envoie-le.
+
+Une partie ne dépasse pas 1 900 caractères (la limite est de 2 000 par génération) : `dialogue` coupe tout seul. S'il y a plusieurs parties, il envoie les MP3 dans l'ordre : `MP3=['partie1.mp3','partie2.mp3']`, le skill les colle. Sinon `MP3='voix.mp3'` comme d'habitude. Ne donne pas de nom de voix que tu n'as pas vérifié. Les menus peuvent changer : s'il ne trouve pas, demande une capture.
+
+## Un fichier par personnage
 Chaque phrase indique qui parle avec `qui` (sans rien : `narrateur`). `MP3` devient un dictionnaire :
 ```python
 MP3={'narrateur':'narrateur.mp3','maman':'maman.mp3'}

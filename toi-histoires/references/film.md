@@ -45,6 +45,9 @@ Axes : x vers la droite, y s'éloigne de la caméra habituelle, z vers le haut, 
 
 `inner` = chemise sous une veste. `trim` = bordures et cordons. `lash=True` = cils.
 
+## Animal
+`Animal(nom,'chien' ou 'chat',size,col,ventre,collier,noeud,lunettes,lash)` : voir `style.md`.
+
 ## Visages
 `face(humeur, **changements)`. Humeurs : normal, content, rire, fier, blase, colere, crie, surpris, peur, triste, pleure, douleur, pense, amour, timide, fatigue, endormi, malin, emerveille, calme, parle.
 

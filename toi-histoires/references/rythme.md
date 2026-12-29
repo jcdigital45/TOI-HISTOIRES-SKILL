@@ -27,6 +27,9 @@ Repères mesurés image par image sur 10 longues vidéos à succès du genre « 
 ## Raconter sans la voix
 - **Compteur au-dessus des têtes** : `s.compteur(im,pos,taille,'80 cm',t_depuis_changement)`. Montre la règle de l'histoire (argent, note, jours, taille…). Il change **en même temps** que l'histoire, avec un son. Rouge `#d6322f` en danger, vert `#1f8a4c` en victoire.
 - **Carte de lieu** : `FX.carton(im,'LUNDI 8 H','la cuisine',t)` au début d'une nouvelle scène.
+- **Très gros plans d'objets**, environ un toutes les 8 à 10 s : `s.montre`, `s.ecran`, `s.carte` (`camera.md`). Ils **prouvent** ce que la voix dit : un nombre, un message, un titre. Une seule information par plan ; le nombre apparaît 0,3 s avant ou pile sur le mot.
+- **Le même objet revient à la fin avec un autre sens** : la montre qui comptait contre le héros compte pour lui.
+- **Comique froid** : il se passe une chose folle, les visages restent `blase` ou `fier`. `surpris` seulement sur le mot de la surprise, un court instant.
 - **Détails** toutes les 5 à 8 images : une main qui ouvre un sac, un écran de téléphone, une horloge, un mot sur un papier.
 - **Point de vue** : on voit les mains du héros devant soi, une ou deux fois par histoire.
 

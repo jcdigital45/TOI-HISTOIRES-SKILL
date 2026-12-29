@@ -10,6 +10,8 @@
   - la question : « Et si chaque mot te coûtait 1 euro ? »
 - **Tout de suite dans l'action.** Pas de bonjour ni de nom de chaîne.
 - **Une seule règle, née du quotidien** : école, famille, repas, sommeil, téléphone, argent.
+- **Un pouvoir ou une règle, une seule limite, et ça grandit** à chaque marche.
+- **Un animal peut avoir un vrai rôle** (patron, juge, professeur) : il parle peu et reste sérieux.
 - **Dans un monde riche** : villa, école privée, grand restaurant, avenue de prestige, club. Le quotidien reste vrai (mentir, avoir faim, être en retard), le cadre fait rêver.
 - **Des marches que l'on peut compter** : 1er, 2e, 3e mensonge. Chaque marche est une petite scène avec sa blague.
 - **Un fil d'émotion sous la comédie** : une promesse, la raison cachée d'un proche.

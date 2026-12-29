@@ -31,9 +31,9 @@ def membre(p,P,ks,col,Sk,dec=None,rond=(True,False),ombre=1.,lum=1.):
 def pli(p,a,b,cr,ep,col,al=.75):
     """pli de tissu : croissant effile de a vers b, courbure cr (px), epaisseur ep (px)"""
     c=p.c;a,b=A2(a),A2(b);d=nz(b-a);n=np.array([-d[1],d[0]]);m=(a+b)/2;c.new_path();c.move_to(*a);c.curve_to(*(a+(m-a)*.6+n*cr),*(m+(b-m)*.4+n*cr),*b);c.curve_to(*(m+(b-m)*.4+n*(cr+ep)),*(a+(m-a)*.6+n*(cr+ep)),*a);c.close_path();c.set_source_rgba(*dk(col,.72),al);c.fill()
-def enveloppe(D):
+def enveloppe(D,n=20):
     """contour convexe d'un groupe de disques (x,y,r)"""
-    q=np.array([(x+r*math.cos(a),y+r*math.sin(a)) for x,y,r in D for a in np.linspace(0,2*math.pi,20,endpoint=False)]);q=q[np.lexsort((q[:,1],q[:,0]))];cr=lambda o,a,b:(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);H=[]
+    q=np.array([(x+r*math.cos(a),y+r*math.sin(a)) for x,y,r in D for a in np.linspace(0,2*math.pi,n,endpoint=False)]);q=q[np.lexsort((q[:,1],q[:,0]))];cr=lambda o,a,b:(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);H=[]
     for S in(q,q[::-1]):
         h=[]
         for v in S:

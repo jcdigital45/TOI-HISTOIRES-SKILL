@@ -21,6 +21,25 @@
 - Laisse 5 à 8 % d'espace au-dessus de la tête, chapeau compris.
 - Les pièces sont ouvertes vers -y : la caméra reste entre y=-3.6 et les personnages, sous z 2.9.
 
+## Très gros plans d'objets (prêts, image complète)
+Dessinés en or dans le vrai lieu rendu flou. La manche, la peau et la chemise sont celles du personnage. À rendre directement : `return s.montre(...)`.
+
+| Appel | Ce qu'on voit |
+|---|---|
+| `s.montre('salon','toi',t,T,W,H,texte='10',sous='SECONDES')` | montre en or au poignet, grand nombre. `alerte=True` : cadran rouge. Sans `texte` : des aiguilles, `heure=(8,30)` |
+| `...,doigt=.6,apres='0'` | un index touche la montre à 0,6 s ; le texte devient `apres` |
+| `s.ecran('chambre','toi',t,T,W,H,'MAMAN',[(.3,'lui','Tu es où ?'),(1.1,'moi','J arrive !')])` | téléphone, messages qui arrivent |
+| `s.ecran('salon','toi',t,T,W,H,'TEMPS',bouton='STOP',doigt=.7,apres='OK')` | application inventée, gros bouton touché |
+| `s.carte('salon','toi',t,T,W,H,'DIRECTEUR',['Monsieur Moustache'])` | carte noire et or (invitation, diplôme) ; `noire=False` : ivoire |
+
+Durée 1 à 2 s. Texte très court. Jamais une vraie marque ni une vraie application. Son : `clock_tick`, `pop-1`, `page_turn-1`.
+
+## Le signe du pouvoir, le souvenir, la caméra qui file
+- **Pouvoir** : `FX.pouvoir(im,k,col,x,y)` colore le monde quand le pouvoir agit. Choisis **une** couleur et **un** son au début, et garde-les : on comprend sans explication. k monte de 0 à 1 en 0,2 s.
+- **Temps arrêté** : donne le même `t` fixe aux poses de tout le monde (`debout(1.)`) sauf au héros, avec `FX.pouvoir`.
+- **Souvenir** : `FX.souvenir(im)` : couleurs pâles et dorées, pour revoir un moment du début.
+- **Caméra qui file** : `cam,fl=s.file(A,B,t,.6)` avec A et B deux `s.cadre(...)` du même lieu, puis `if fl:im=FX.whip(im,fl)`. Un plan sur dix au plus.
+
 ## Le grand choc en 4 plans
 Pour **le** moment fort de l'histoire, une seule fois par vidéo. Modèle prêt : `exemples/choc/film.py`.
 

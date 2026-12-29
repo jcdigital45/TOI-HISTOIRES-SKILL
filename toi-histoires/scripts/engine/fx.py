@@ -100,3 +100,12 @@ def carton(im,titre,sous='',t=0.,T=1.6):
     """carte de lieu ou de temps en haut a gauche : 'LUNDI 8 H' / 'la cuisine'. Glisse, reste, repart"""
     if not 0<=t<T:return im
     H,W=im.shape[:2];s,c=ctx(W,H);k=1-(1-min(t/.22,1))**3;k*=1-max(0,min((t-T+.18)/.18,1))**2;c.select_font_face('sans-serif',0,1);c.set_font_size(54);w=c.text_extents(titre).x_advance;c.set_font_size(36);w=max(w,c.text_extents(sous).x_advance)+64;h=132 if sous else 88;c.translate(56-(1-k)*(w+80),52);c.rectangle(7,8,w,h);c.set_source_rgba(0,0,0,.30);c.fill();c.rectangle(0,0,w,h);c.set_source_rgb(.99,.96,.90);c.fill();c.rectangle(0,0,12,h);c.set_source_rgb(1.,.55,.10);c.fill();c.set_source_rgb(.10,.05,.22);c.set_font_size(54);c.move_to(38,64);c.show_text(titre);c.set_font_size(36);c.move_to(38,110);c.show_text(sous);return over(im,s)
+def pouvoir(im,k=1.,col=(.25,.55,1.),x=None,y=None):
+    """le signe visuel du pouvoir : le monde prend une couleur, une lumière part de (x,y). k 0..1. Garde la MÊME couleur dans toute l'histoire"""
+    if k<=.01:return im
+    H,W=im.shape[:2];f=im.astype('f4');g=f@np.array([.30,.59,.11],'f4');c=np.array(col,'f4');t=g[...,None]*(.35+c*.95);o=f*(1-.62*k)+t*.62*k
+    if x is not None:yy,xx=np.mgrid[0:H,0:W].astype('f4');d=np.hypot(xx-x*W/1920,yy-y*W/1920)/(W*.42);o+=(np.exp(-d*d*3)*70*k)[...,None]*(.4+c*.6)
+    return np.clip(o,0,255).astype(np.uint8)
+def souvenir(im,k=1.):
+    """un souvenir : couleurs pâles et dorées, bords clairs et doux"""
+    H,W=im.shape[:2];f=im.astype('f4');g=(f@np.array([.30,.59,.11],'f4'))[...,None];o=(f*.42+g*.58)*np.array([1.08,.98,.80],'f4')+10;yy,xx=np.mgrid[0:H,0:W].astype('f4');v=np.clip((np.hypot((xx/W-.5)*1.05,(yy/H-.5)*1.05)-.38)/.30,0,1)[...,None];b=cv2.GaussianBlur(o,(0,0),W/160);o=(o*(1-v)+b*v)*(1-.55*v)+np.array([255,244,216],'f4')*.55*v;return np.clip(f*(1-k)+o*k,0,255).astype(np.uint8)

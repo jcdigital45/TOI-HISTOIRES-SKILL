@@ -77,6 +77,10 @@ def lay(lines,out,mp3=None,d='.',offset=0.):
     """lines: [(id, text, options)]. options: gap (silence before), at (exact start), voice, speed, pitch, lang.
     Saves the voice track and a table of when every line and word is spoken."""
     T={};W=[]
+    if isinstance(mp3,(list,tuple)):          # plusieurs parties : collees dans l'ordre
+        o=os.path.join(d,'voix_parties.wav')
+        if not os.path.exists(o) or any(os.path.getmtime(o)<os.path.getmtime(q) for q in mp3):open(o,'wb').write(wav(np.concatenate([np.r_[x/max(1e-6,np.abs(x).max())*.9,np.zeros(R//5)] for x in(decode(q) for q in mp3)])))
+        mp3=o
     if isinstance(mp3,dict):y=par_personnage(lines,mp3,d,offset,T,W)
     elif mp3:
         if RAPIDE:mp3=rapide(mp3,sum(len(words(t)) for _,t,*_ in lines),d)

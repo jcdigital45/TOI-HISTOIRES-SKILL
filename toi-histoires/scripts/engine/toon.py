@@ -390,7 +390,7 @@ class Toon(Corps):
             for sg in(-1,1):
                 q=[rv(rx(sg*a,ey+.03)) for a in(.66,.95,1.35)]
                 if q[1][2]>0:c.move_to(q[0][0]*R,-q[0][1]*R);[c.line_to(v[0]*R,-v[1]*R) for v in q[1:]];c.set_line_width(.055*R);c.set_source_rgb(*p.ink);c.stroke()
-        if s.hair!='meche':at(.02,-.25,lambda:(c.set_source_rgba(*dk(sk,.65),.85),c.set_line_width(R*.026),c.move_to(-.02*R,-.055*R),c.curve_to(.035*R,-.01*R,.05*R,.03*R,-.025*R,.035*R),c.stroke()))
+        if s.hair!='meche' and not hasattr(s,'espece'):at(.02,-.25,lambda:(c.set_source_rgba(*dk(sk,.65),.85),c.set_line_width(R*.026),c.move_to(-.02*R,-.055*R),c.curve_to(.035*R,-.01*R,.05*R,.03*R,-.025*R,.035*R),c.stroke()))
         if s.moustache:
             mc=hx(s.moustache_col) if s.moustache_col else s.hc
             def m():
@@ -398,6 +398,7 @@ class Toon(Corps):
                 c.move_to(0,-h*.7*R);c.curve_to(w*.5*R,-h*1.5*R,w*.9*R,-h*.3*R,w*R,h*(1.7 if s.moustache=='grande' else 1.)*R)
                 c.curve_to(w*.7*R,h*.9*R,w*.35*R,h*.9*R,0,h*.35*R);c.curve_to(-w*.35*R,h*.9*R,-w*.7*R,h*.9*R,-w*R,h*(1.7 if s.moustache=='grande' else 1.)*R);c.curve_to(-w*.9*R,-h*.3*R,-w*.5*R,-h*1.5*R,0,-h*.7*R);c.close_path();c.set_source_rgb(*mc);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.8);c.stroke()
             at(0,mz+.175,m)
+        if hasattr(s,'espece'):s.museau(p,at,R,f);mz=-.52
         at(f.get('mx',0.),mz,lambda:draw_mouth(p,f['mouth'],R,f.get('k',1.)))
         if s.age=='vieux':[at(sg*.62,-.38,lambda:(c.set_source_rgba(.45,.35,.68,.7),c.set_line_width(R*.02),c.move_to(-.03*R*sg,-.08*R),c.curve_to(.02*R*sg,-.02*R,.02*R*sg,.03*R,-.02*R*sg,.09*R),c.stroke())) for sg in(-1,1)]
         if f.get('veine'):at(.62,.52,lambda:(c.set_source_rgb(.86,.12,.22),c.set_line_width(R*.035),[(c.move_to(math.cos(a)*.03*R,math.sin(a)*.03*R),c.line_to(math.cos(a+.35)*.13*R,math.sin(a+.35)*.13*R)) for a in(0,1.57,3.14,4.71)],c.stroke()))

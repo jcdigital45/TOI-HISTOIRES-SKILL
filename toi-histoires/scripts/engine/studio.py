@@ -7,6 +7,8 @@ from . import moves as M
 from .props import *
 from .distribution import distribution
 from . import fx as FX,bake
+from .gros_plans import GrosPlans
+from .animaux import Animal,assis_,quatre,trotte,patte,couche,ordre
 from .native import CACHE,HERE
 FPS=30;TX=448
 lerp=lambda a,b,k:np.asarray(a,float)*(1-k)+np.asarray(b,float)*k
@@ -29,7 +31,7 @@ def look(kind='jour',**k):
         danger=dict(s='nuit',sun=(-.5,-.5,.7),c=(1.,.16,.14),e=1.0,a=((.24,.05,.12),(.16,.03,.08)),k0=(.30,.07,.14),k1=.5,mul=(1.,.66,.72)),reve=dict(s='matin',sun=(-.4,-.6,.8),c=(1.,.80,.95),e=1.2,a=((.62,.48,.72),(.46,.34,.52)),k0=(.80,.62,.92),k1=.2,mul=(1.,.94,1.)))[kind]
     P={**P,**{q:v for q,v in k.items() if q in P}};k={q:v for q,v in k.items() if q not in P};a=np.array(P['a']);h=sky(P['s'])[-40:].mean((0,1))
     L=dict(sky=sky(P['s']),lights=[dict(type='sun',pos=P['sun'],col=P['c'],e=P['e'],half=16,c=(0,0,0),phalf=6.,S=3072,S2=2048,size=.045,env=1.,chr=1.,rim=0.)],amb=a,shade=SHADE,fog=(*(h*.9),.0035 if 'maison' not in kind else 0.,14.),lm0=[('sky',P['k0'])],lm1=[('lamps',(P['k1'],)*3)],lmk=[1]*6,em=(1.,1.,1.) if P['k1']>.5 else (.45+.5*P['k1'],)*3,ink=0,expo=1.02,sat=1.16,vig=.24 if 'maison' in kind else .18,lo=(.006,.0,.014),hi=(.008,.004,-.004),bth=1.05,bloom=.30,grain=.004,mul=P['mul'],kind=kind);L.update(k);return L
-class Film:
+class Film(GrosPlans):
     """subclass it: people (dict), cuts [(shot name, end time)], END, LINES, and one function per shot"""
     cuts=[];END=0.;people={}
     def __init__(s):
@@ -45,7 +47,7 @@ class Film:
     def scene(s,place,cam_,light='jour',actors=(),props=(),W=1920,H=1080,focus=None,ap=0.,seed=1,shadow=True,fade=1.,hide=None,contact=True):
         """cam_ = (eye, look-at, fov[, roll]) ; actors = [(name, pose, face, (x,y[,z]), heading)] ; props = results of Thing.at() / dhool() / tukde()
         heading 0 = looks along +y, pi = toward -y. Nearer people are drawn over farther ones and hide behind things in the place."""
-        s.tetes=[];st=s.stage(place);L=look(light) if isinstance(light,str) else light;C=cam(cam_[0],cam_[1],cam_[2],W,H,roll=cam_[3] if len(cam_)>3 else 0.);s.C=C;sun=L['lights'][0];pr=cat(*props);act=[(a if len(a)>4 else (*a,math.pi)) for a in actors];ctr=np.mean([np.r_[a[3],[0]*(3-len(a[3]))] for a in act],0) if act else np.array([0,0,0.]);sun['pc']=(float(ctr[0]),float(ctr[1]),.8);rng=max([np.hypot(*(np.asarray(a[3][:2])-ctr[:2])) for a in act] or [0]);sun['phalf']=float(min(14,max(4.,rng+3.2)));gh=[pr] if pr else []
+        s.tetes=[];s._qui=(place,actors);st=s.stage(place);L=look(light) if isinstance(light,str) else light;C=cam(cam_[0],cam_[1],cam_[2],W,H,roll=cam_[3] if len(cam_)>3 else 0.);s.C=C;sun=L['lights'][0];pr=cat(*props);act=[(a if len(a)>4 else (*a,math.pi)) for a in actors];ctr=np.mean([np.r_[a[3],[0]*(3-len(a[3]))] for a in act],0) if act else np.array([0,0,0.]);sun['pc']=(float(ctr[0]),float(ctr[1]),.8);rng=max([np.hypot(*(np.asarray(a[3][:2])-ctr[:2])) for a in act] or [0]);sun['phalf']=float(min(14,max(4.,rng+3.2)));gh=[pr] if pr else []
         if shadow and act:
             d=np.asarray(sun['pos'],float);d/=np.linalg.norm(d)
             for i,a in enumerate(act[:12]):gh.append(s._caster(st,i,a,d))
@@ -120,6 +122,9 @@ class Film:
         """camera prete a l'emploi pour une personne : yeux, visage, poitrine, taille, pied, large.
         cote : angle autour d'elle (radians) ; haut : + plongee, - contre-plongee ; decal : -.25 la place a gauche, +.25 a droite ; k : 0..1 temps du plan, avance : part du chemin parcouru"""
         h,z,f=s.PLANS[plan];D=h*size*16/9/2/math.tan(math.radians(f)/2)*(1-avance*E3(k));p=np.r_[pos,[0]*(3-len(pos))].astype(float)+[0,0,z*size];a=vers+cote;d=np.array([-math.sin(a),math.cos(a),0.]);r=np.array([-d[1],d[0],0.]);p=p-r*decal*h*size*16/9;e=p+d*D*math.cos(haut)+[0,0,D*math.sin(haut)];return (e,p,f,penche)
+    def file(s,A,B,t,t0=.5,d=.20):
+        """caméra qui file de A à B (deux résultats de s.cadre) à la seconde t0. Rend (caméra, flou) : cam,fl=s.file(A,B,t,.6) puis im=FX.whip(im,fl) si 0<fl<1"""
+        k=(t-t0)/d;e=out(min(max(k,0),1),3) if k>0 else 0.;u=[lerp(a,b,e) if np.ndim(a) else a*(1-e)+b*e for a,b in zip(A,B)];return tuple(u),(k if 0<k<1 else 0.)
     def compteur(s,im,pos,size,texte,t=9.,k=1.,col='#241a4a'):
         """etiquette au-dessus de la tete de quelqu'un"""
         x,y=s.px(np.r_[pos,[0]*(3-len(pos))].astype(float)+[0,0,1.80*size]);return FX.etiquette(im,x,max(y,96*k),texte,k,col,t=t)
@@ -133,6 +138,23 @@ class Film:
             if r>.10*H and (x-r<-.30*r or x+r>W+.30*r):o.append(f'{n} : tete coupee sur le cote')
             for n2,x2,y2,r2,z2 in T:
                 if z2<z and math.hypot(x-x2,y-y2)<.75*max(r,r2) and r2>.5*r:o.append(f'{n2} cache le visage de {n}')
+        o+=s.coinces();return o
+    def coinces(s):
+        """personnages debout dont le corps traverse un meuble, un mur ou quelqu'un d'autre"""
+        place,act=getattr(s,'_qui',(None,()));o=[]
+        if not act:return o
+        st=s.stage(place)
+        if not hasattr(st,'cen'):
+            d=np.load(ensure(place)+'.npz');v=d['pos'];st.cen=np.concatenate([v.mean(1),v.reshape(-1,3),(v+np.roll(v,1,1)).reshape(-1,3)/2])
+        P=[]
+        for a in act:
+            t=s.T[a[0]];q=a[1];p=np.r_[a[3],[0]*(3-len(a[3]))].astype(float);z=t.size;bete=hasattr(t,'espece')
+            if q.get('air') or q.get('tilt') or q.get('hip',(0,0,0))[2]<-.15:continue
+            r=.10*z;h=(.22,.62) if bete else (.35,1.15);c=st.cen;m=(np.hypot(c[:,0]-p[0],c[:,1]-p[1])<r)&(c[:,2]>p[2]+h[0]*z)&(c[:,2]<p[2]+h[1]*z)
+            if m.sum()>3:o.append(f'{a[0]} : dans un meuble ou un mur, deplace-le')
+            for n,b,zb in P:
+                if np.hypot(*(b-p)[:2])<.17*(z+zb) and abs(b[2]-p[2])<.5:o.append(f'{a[0]} et {n} : l un dans l autre')
+            P.append((a[0],p,z))
         return o
     def mouth(s,t,line=None):
         """how open the mouth is while the voice speaks (0..1), for people who talk"""
