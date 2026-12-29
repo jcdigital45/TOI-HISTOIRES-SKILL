@@ -63,7 +63,7 @@ python3 SKILL/scripts/histoire.py voix     mon-histoire    # temps de chaque phr
 python3 SKILL/scripts/histoire.py casting  mon-histoire    # tous les personnages
 python3 SKILL/scripts/histoire.py planche  mon-histoire    # deux images de chaque plan
 ```
-3. **Regarde chaque image** avec la liste ci-dessous et corrige. Envoie alors 3 images nettes (`image` à trois moments forts) en une ligne et continue sans attendre : il peut arrêter tôt si un visage ou un lieu ne va pas. `image` pour quelques instants, `bande s4` pour juger un geste rapide.
+3. **Regarde chaque image** avec la liste ci-dessous et corrige. `planche` signale déjà les têtes coupées ou cachées (« À REGARDER DE PRÈS ») : corrige celles des personnages importants ; il ne voit pas le reste. Envoie alors 3 images nettes (`image` à trois moments forts) en une ligne et continue sans attendre : il peut arrêter tôt si un visage ou un lieu ne va pas. `image` pour quelques instants, `bande s4` pour juger un geste rapide.
 4. **Musique et bruitages** : écris `music(M)` et `sound(A)`, puis :
 ```bash
 python3 SKILL/scripts/histoire.py son      mon-histoire
@@ -98,8 +98,8 @@ Si l'utilisateur veut seulement nettoyer une voix : `python3 SKILL/scripts/histo
 2. Le visage est-il grand, entier, sans main ni objet devant les yeux ?
 3. Les regards vont-ils vers la bonne personne ? Les pieds sont-ils visibles et posés, pas enfoncés dans un tapis ?
 4. Deux plans voisins ont-ils une taille, un côté ou une hauteur différents ?
-5. La chose qui grandit ou rétrécit est-elle visible et à la bonne taille ?
-6. L'objet de la dernière blague apparaît-il tôt ?
+5. Le grand moment a-t-il son silence avant et son temps après ? La chose qui grandit ou rétrécit est-elle visible et à la bonne taille ?
+6. L'objet de la dernière blague, ou celui qui sauve la situation, apparaît-il tôt ?
 7. Le plan médian dure-t-il entre 1 et 2 s, sans plan de plus de 3,5 s, sauf choix ?
 8. Les corps ont-ils l'air humains, de face **et de profil** : bras pliés, épaules tombantes, main visible, chaussures posées ?
 9. `controle` affiche-t-il un rythme bon (mouvement 1.0 à 2.7) ? Y a-t-il des gros plans, un compteur ou un détail qui raconte sans la voix ?

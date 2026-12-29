@@ -64,6 +64,8 @@ Combiner : `{**debout(t),'head':(lacet,tangage,roulis),'lean':.2,'tete':1.6}`, `
 ## Objets 3D
 À créer une fois dans `people()` : `s.b=ballon()`, puis `props=[s.b.at((x,y,z),Rz(a)@Rx(b),echelle)]`. Prêts : ballon, caisse, sac_grain, roue, camion, tricycle (à moteur), rocher. À toi : `T=Thing(); T.box(x,y,z,w,d,h,'#hex'); T.cyl(x,y,z,r,h,col); T.ball(x,y,z,r,col); T.lathe(x,y,z,[(r,z),...],col); T.tube(points,r,col)`.
 
+`FX.choc(im,x,y,t)` : image d'impact, voir `references/camera.md`. `s.defauts()` : liste des têtes coupées ou cachées sur la dernière image.
+
 ## Commandes
 `installer, nouveau, nettoyer, voix [--mots], casting, image 3.2 7.5, bande s4, planche, son, rendu [--size --budget --workers --refaire s3,12.5], controle, textes [--emotions], suite ANCIEN NOUVEAU, assembler SORTIE.mp4 PARTIE1 PARTIE2, miniature`.
 

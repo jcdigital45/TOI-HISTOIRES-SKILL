@@ -93,11 +93,14 @@ def bande(d,s):
     for i in range(8):t=a+(b-a)*(i+.5)/8;o.append(label(F.frame(int(t*30),640,360).copy(),f'{s} {t:.2f}'))
     save('bande.jpg',grid(o,2))
 def planche(d):
-    m=load(d);F=m.Histoire();o=[]
+    m=load(d);F=m.Histoire();o=[];D=[]
     for n,a,b in F.shots:
-        for q in(.2,.8):t=a+(b-a)*q;o.append(label(F.frame(int(t*30),480,270).copy(),f'{n} {t:.1f}'))
+        for q in(.2,.8):
+            t=a+(b-a)*q;F.tetes=[];im=F.frame(int(t*30),480,270);o.append(label(im.copy(),f'{n} {t:.1f}'))
+            if F.tetes:D+=[f'{n} à {t:.1f} s : {x}' for x in F.defauts()]
         print(' ',n,flush=True)
     save('planche.jpg',grid(o,4))
+    print('À REGARDER DE PRÈS :\n  '+'\n  '.join(D) if D else 'Contrôle automatique : aucune tête coupée ni cachée.')
 def son(d):
     m=load(d);import numpy as np;from engine import sound as S;F_=m.Histoire;end=getattr(F_,'END',0) or F_.cuts[-1][1];v=np.load('voix.npy').astype(float) if os.path.exists('voix.npy') else np.zeros(int(end*S.R));A=S.Effects(end);m.sound(A);k=getattr(m,'MUSIC',{});M=S.Music(end,**k);m.music(M);r=S.mix(v,M.render(),A.B.out(.4,.35),A.hushes,end,'mix.wav',**getattr(m,'MIX',{}));print('mix.wav prêt |',r)
 def worker(a):

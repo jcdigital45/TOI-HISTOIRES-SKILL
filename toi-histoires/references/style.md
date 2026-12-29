@@ -5,6 +5,7 @@
 - **Contour** presque noir, épais et régulier.
 - **Peau** : blanche par défaut (`skin=None`). En option : `skin='ebene'`, `'brun'`, `'caramel'`, `'miel'`, `'clair'`, ou un code `'#...'`.
 - **Yeux** : ils font le jeu. Grand blanc de l'œil, pupille noire ; paupière plate pour blasé ou malin ; petites pupilles pour le choc.
+- **Un seul signe** dont on se souvient par personnage : une mèche, un pansement, des lunettes rouges. Un, pas cinq. Deux personnages d'un même plan n'ont jamais la même couleur, ni celle du mur derrière eux.
 - Chacun se reconnaît de loin : **une couleur forte**, une coiffure, un ou deux accessoires.
 - **L'état se voit sur le corps** : sueur, cernes, visage rouge, taille qui change.
 - **Mains** : gants de dessin animé, ronds, d'une seule pièce ; coudes et genoux souples.

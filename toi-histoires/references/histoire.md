@@ -27,6 +27,17 @@
 
 En 20 à 30 s : accroche, deux marches, crise, solution, chute (voir `exemples/menteur`).
 
+## Trois indices, puis la preuve
+Très efficace pour un secret (famille, force cachée) :
+1. **Trois indices drôles**, chacun plus gros que le précédent, chacun visible en image sans explication.
+2. **Le danger** arrive, plus le temps de réfléchir.
+3. **Le grand moment** : un seul geste règle tout, précédé d'un silence (`references/camera.md`, « Le grand choc »).
+4. **La dernière phrase** rend le secret encore plus gros.
+
+**Montré tôt, utile tard** : la chose qui sauve la situation est déjà à l'image au début, comme une blague. Le spectateur se dit « ah, c'était pour ça ».
+
+**Dis ce que l'image ne montre pas.** On voit le bus arriver : la voix ne dit pas « un bus arrive », elle dit « pas de freins ».
+
 ## Contrôles
 - L'histoire tient en une phrase avec « mais ».
 - La règle se brise facilement par accident.

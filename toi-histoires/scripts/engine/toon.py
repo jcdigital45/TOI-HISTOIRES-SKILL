@@ -207,7 +207,7 @@ class Toon(Corps):
         dep=lambda v:float(M[2,:3]@v+M[2,3]);d0=max(dep(J['ch']),.05);S=C['F']/d0;k=J['k'];Sk=S*k;p.lw=max(1.15*C['W']/1280,.0125*S*(k**.6))*q.get('line',1.)*max(1.,q.get('tete',1.))**.45;c=p.c;s.S=S;s.J=J
         fw=M[2,:3].astype(float);rt=nz(np.cross(fw,(0,0,1)));up=np.cross(rt,fw);rv=lambda v:(float(v@rt),float(v@up),float(-(v@fw)))
         F_=J['H']@J['U']@V(0,1,0);b,_,a=rv(nz(F_));yaw=math.atan2(b,a);back=math.cos(yaw)<-.30;s.yaw=yaw
-        HR=J['kh']*S*d0/max(dep(J['head']),.05);hc=P(J['head']);rx=lambda az,el:J['Rh']@V(math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el));ch,hp=P(J['ch']),P(J['hip']);ax=nz(hp-ch);nn=np.array([-ax[1],ax[0]]);nn=nn if nn[0]>0 else -nn
+        HR=J['kh']*S*d0/max(dep(J['head']),.05);hc=P(J['head']);s.ecran=(float(hc[0]),float(hc[1]),float(HR));rx=lambda az,el:J['Rh']@V(math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el));ch,hp=P(J['ch']),P(J['hip']);ax=nz(hp-ch);nn=np.array([-ax[1],ax[0]]);nn=nn if nn[0]>0 else -nn
         s.HR,s.hcx=HR,hc;hby,_,hba=rv(J['Rh']@V(0,1,0));hyaw=math.atan2(hby,hba);h_=abs(hyaw);tg=h_ if h_<.46 else .46+.10*(h_-.46) if h_<2.0 else np.interp(h_,[2.0,2.6,3.2],[.614,2.5,3.2]);dl=(tg-h_)*(1 if hyaw>0 else -1);J['Rh']=Rz(dl)@J['Rh'];hyaw+=dl;hback=math.cos(hyaw)<-.25
         T=dict(P=P,S=S,Sk=Sk,ch=ch,hp=hp,ax=ax,nn=nn,yaw=yaw,back=back,HR=HR,hc=hc,rv=rv,rx=rx,hyaw=hyaw,hback=hback,J=J,f=f,q=q)
         if not only:s.hair_back(p,T)

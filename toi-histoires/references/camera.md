@@ -21,6 +21,18 @@
 - Laisse 5 à 8 % d'espace au-dessus de la tête, chapeau compris.
 - Les pièces sont ouvertes vers -y : la caméra reste entre y=-3.6 et les personnages, sous z 2.9.
 
+## Le grand choc en 4 plans
+Pour **le** moment fort de l'histoire, une seule fois par vidéo. Modèle prêt : `exemples/choc/film.py`.
+
+| Plan | Durée | Ce qu'on fait |
+|---|---|---|
+| 1. La menace | 1 à 1,5 s | caméra basse, la chose arrive et grossit de plus en plus vite, `FX.speedlines` |
+| 2. Le souffle | 0,6 à 1 s | très gros plan calme : un œil, une main. **Plus aucun son** (`A.hush(t_choc,.6)`, `M.stop(t_choc,.6)`) |
+| 3. Le choc | 0,42 s | caméra d'un **autre côté** ; `FX.choc(im,*s.px(point),t)` : négatif, puis encre noir et blanc ; `A.blow(t_choc)` |
+| 4. Après | 1,2 à 2 s | plan large, `shake(t,.06)`, morceaux et poussière. Le héros n'a pas bougé : c'est la blague. Reste. |
+
+L'image clignote un court instant : jamais deux chocs à la suite, et pas dans une vidéo pour les tout-petits.
+
 ## Mouvement de caméra
 `k=t/T` va de 0 à 1. `lerp(a,b,E3(k))` doux, `out(k)` arrive vite et se pose, `inn(k)` démarre lentement.
 - Avancée : `lerp(loin,pres,E3(k))`. Zoom choc : `out(t/.35,4)` + `FX.zoomblur`.

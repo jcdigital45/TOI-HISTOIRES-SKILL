@@ -45,7 +45,7 @@ class Film:
     def scene(s,place,cam_,light='jour',actors=(),props=(),W=1920,H=1080,focus=None,ap=0.,seed=1,shadow=True,fade=1.,hide=None,contact=True):
         """cam_ = (eye, look-at, fov[, roll]) ; actors = [(name, pose, face, (x,y[,z]), heading)] ; props = results of Thing.at() / dhool() / tukde()
         heading 0 = looks along +y, pi = toward -y. Nearer people are drawn over farther ones and hide behind things in the place."""
-        st=s.stage(place);L=look(light) if isinstance(light,str) else light;C=cam(cam_[0],cam_[1],cam_[2],W,H,roll=cam_[3] if len(cam_)>3 else 0.);s.C=C;sun=L['lights'][0];pr=cat(*props);act=[(a if len(a)>4 else (*a,math.pi)) for a in actors];ctr=np.mean([np.r_[a[3],[0]*(3-len(a[3]))] for a in act],0) if act else np.array([0,0,0.]);sun['pc']=(float(ctr[0]),float(ctr[1]),.8);rng=max([np.hypot(*(np.asarray(a[3][:2])-ctr[:2])) for a in act] or [0]);sun['phalf']=float(min(14,max(4.,rng+3.2)));gh=[pr] if pr else []
+        s.tetes=[];st=s.stage(place);L=look(light) if isinstance(light,str) else light;C=cam(cam_[0],cam_[1],cam_[2],W,H,roll=cam_[3] if len(cam_)>3 else 0.);s.C=C;sun=L['lights'][0];pr=cat(*props);act=[(a if len(a)>4 else (*a,math.pi)) for a in actors];ctr=np.mean([np.r_[a[3],[0]*(3-len(a[3]))] for a in act],0) if act else np.array([0,0,0.]);sun['pc']=(float(ctr[0]),float(ctr[1]),.8);rng=max([np.hypot(*(np.asarray(a[3][:2])-ctr[:2])) for a in act] or [0]);sun['phalf']=float(min(14,max(4.,rng+3.2)));gh=[pr] if pr else []
         if shadow and act:
             d=np.asarray(sun['pos'],float);d/=np.linalg.norm(d)
             for i,a in enumerate(act[:12]):gh.append(s._caster(st,i,a,d))
@@ -95,7 +95,7 @@ class Film:
             y0,y1,x0,x1=ys[0],ys[-1]+1,xs[0],xs[-1]+1;q_=A[y0:y1,x0:x1].astype('f4');k=q_[...,3:]/255;co=q_[...,2::-1]
             if occ:k0=1-np.clip((dep[y0:y1,x0:x1]*z-1.010)/.007,0,1)[...,None];k=k*k0;co=co*k0
             co=co*mul;b=im[y0:y1,x0:x1];b[:]=np.clip(b*(1-k)+co,0,255).astype(np.uint8)
-        comp(layer(),True)
+        comp(layer(),True);s.tetes.append((n,*t.ecran,z))
         if q.get('desk') and not s._bk:comp(layer('arms'),False)
         return im
     # ---- helpers for shots
@@ -111,6 +111,16 @@ class Film:
         """etiquette au-dessus de la tete de quelqu'un"""
         x,y=s.px(np.r_[pos,[0]*(3-len(pos))].astype(float)+[0,0,1.80*size]);return FX.etiquette(im,x,max(y,96*k),texte,k,col,t=t)
     def headpos(s,pos,size=1.):p=np.r_[pos,[0]*(3-len(pos))].astype(float);return p+[0,0,1.39*size]
+    def defauts(s):
+        """ce que l'on peut verifier par le calcul sur la derniere image : tetes coupees ou cachees"""
+        W,H=s.C['W'],s.C['H'];o=[];T=[q for q in getattr(s,'tetes',[]) if q[3]>.035*H and -q[3]<q[1]<W+q[3] and -q[3]<q[2]<H+q[3]]
+        for n,x,y,r,z in T:
+            if r>.36*H:continue      # tres gros plan voulu
+            if y-r<-.10*r:o.append(f'{n} : tete coupee en haut')
+            if r>.10*H and (x-r<-.30*r or x+r>W+.30*r):o.append(f'{n} : tete coupee sur le cote')
+            for n2,x2,y2,r2,z2 in T:
+                if z2<z and math.hypot(x-x2,y-y2)<.75*max(r,r2) and r2>.5*r:o.append(f'{n2} cache le visage de {n}')
+        return o
     def mouth(s,t,line=None):
         """how open the mouth is while the voice speaks (0..1), for people who talk"""
         if 'env' not in s.cache:

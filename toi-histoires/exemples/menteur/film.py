@@ -56,7 +56,7 @@ class Histoire(Film):
         s.taille(.13);x=-1.55+1.05*t/T;p=(x,-.95,.012);im=s.scene('maison',s.cadre(p,.13,'pied',1.05,.02,-.14,0),'maison_jour',[('toi',course(t*2.4),face('colere',mouth='grit'),p,DROITE)],W=W,H=H);return s.compteur(im,p,.13,cm(.13),col='#d6322f')
     # 9  il tient parole : il appelle d'en bas, puis il regrandit
     def s9(s,t,T,W,H):
-        m=s.mouth(s.now,'t3');t0=1.48;g=.13+.67*back(min(max(t-t0,0)/.26,1),1.8);s.taille(g);p=(.42,-.55,.012);k=E3((t-t0+.10)/.32);f=face('content',mouth='shout' if m>.08 else 'smile',k=.4+.6*m) if t<t0 else face('rire');q=salue(t) if t<t0 else debout(t)
+        m=s.mouth(s.now,'t3');t0=1.48;g=.13+.67*back(min(max(t-t0,0)/.26,1),1.8);s.taille(g);p=(.42,-.55,.012);k=E3((t-t0+.34)/.30);f=face('content',mouth='shout' if m>.08 else 'smile',k=.4+.6*m) if t<t0 else face('rire');q=salue(t) if t<t0 else debout(t)
         A,B=s.cadre(p,.13,'large',-.30,-.03,.14),s.cadre((.85,-.2),.8,'pied',-.12,.04,0.)
         im=s.scene('maison',(lerp(A[0],B[0],k),lerp(A[1],B[1],k),lerp(A[2],B[2],k)),'maison_jour',[('maman',gestes(t,[(0,debout),(.55,lambda t:{**debout(t),'head':(-.35,-.45,0),'lean':.10})]),face('normal') if t<.6 else face('surpris',look=(-.4,.6)),(1.45,.35),math.pi+.35),('toi',q,f,p,math.pi+.12)],W=W,H=H);im=FX.pop(im,*s.px((p[0],p[1],.9)),t-t0,430,2);return s.compteur(im,p,g,cm(.8 if t>t0 else .13),t-t0 if t>t0 else 9,col='#1f8a4c' if t>t0 else '#d6322f')
     # 10  la chute : ils se regardent, un silence

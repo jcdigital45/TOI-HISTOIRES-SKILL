@@ -36,6 +36,13 @@ def impact(W,H,masks,x,y,seed,inv=False,extra=None):
     im=im.clip(0,255).astype(np.uint8);s,c=ctx(W,H)
     burst(c,x,y,13,seed+9,0,190,26,CREAM if not inv else RUST);burst(c,x,y,11,seed+11,0,95,20,NAVY)
     return over(im,s)
+def choc(im,x,y,t,seed=1):
+    """le grand choc de l'histoire : t = secondes depuis le contact. Negatif, puis encre noir et blanc avec rayons, puis l'image revient. x,y viennent de s.px(point)"""
+    if t<0 or t>=.42:return im
+    if t<.08:return 255-im
+    if t>=.34:return flash(im,1-(t-.34)/.08)
+    H,W=im.shape[:2];k=W/1920;g=cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_RGB2GRAY),(0,0),max(1.,2.2*k));m=(g>np.percentile(g,46)).astype('f4');m=cv2.GaussianBlur(m,(0,0),max(.6,.9*k))[...,None]
+    o=(np.array(NAVY)*255*(1-m)+np.array((1.,.98,.93))*255*m).astype(np.uint8);s,c=ctx(W,H);burst(c,x,y,64,seed+int(t*30)//2,430,1700,30,NAVY);burst(c,x,y,30,seed+7+int(t*30)//2,760,1900,24,(1.,.98,.93));return over(o,s)
 def lineblur(im,ang,n):
     n=int(n)
     if n<3:return im
