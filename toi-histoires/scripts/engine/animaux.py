@@ -1,7 +1,8 @@
 """Animaux dessinés qui jouent comme des personnes : chien et chat de luxe (collier en or, noeud papillon).
 Animal('rex','chien') se met dans people() à côté des autres. Mêmes visages (face), mêmes appels scene(...) et cadre(...).
 Poses : assis_(t), quatre(t), trotte(phase), patte(t), couche(t), ordre(t) ; chacune accepte head=(yaw,pitch,roll)."""
-import math,cairo,numpy as np
+import math,numpy as np
+from .dessin import cairo
 from .toon import Toon,V,nz,Rz,Rx,Ry,hx,lt,dk,mixc,INK,MOOD,face
 from .corps import courbe,membre,enveloppe,trace
 OR=(.90,.68,.22)

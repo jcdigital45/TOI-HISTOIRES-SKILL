@@ -1,54 +1,87 @@
-# Voix, musique, bruitages
+# Voix, musique et bruitages
 
-## Voix de l'utilisateur
-`MP3='voix.mp3'` dans `film.py`, avec les phrases exactes dans `LINES`. `voix` crée `voix_rapide.wav` : silences coupés à 0,12 s, accélération seulement si la voix reste sous 200 mots par minute, volume réglé. Puis un modèle (environ 300 Mo, une fois) retrouve chaque mot ; `--mots` les affiche. Message « ne correspond pas » : cherche la phrase différente et demande à l'utilisateur.
+## Diriger une scène
 
-Encore plus rapide : lance d'abord `nettoyer voix.mp3 voix2.mp3 --script texte.txt --rythme 215`, puis `MP3='voix2.mp3'` et `voice.RAPIDE=False`.
+Faire entendre ce que le héros croit ou redoute. Si les yeux du personnage démentent la phrase, laisser au spectateur le temps de remarquer ce détail. Tester la même scène avec et sans pause avant la réaction. Garder le silence qui change le sens de la réplique ou du regard. Pendant cette pause, conserver une ambiance discrète et, si utile, le bruit de l’objet observé. Faire reprendre la musique après la décision.
 
-Avec une voix aussi serrée, place les respirations dans l'image, pas dans la voix. La voix finie ne bouge plus : tout se cale dessus.
+## Piste enregistrée
 
-## Plusieurs voix, un seul MP3 (le plus simple)
-`histoire.py dialogue mon-histoire` donne le script en boîtes, une par prise de parole, dans l'ordre. ElevenLabs les lit d'une traite avec **Text to Dialogue** (modèles Eleven v3 et v4) et rend un seul MP3.
+Décrire les mots exacts dans `LINES`. Pour une prise complète, définir dans `film.py` les secondes du fichier **original**, avant nettoyage, sans le décalage de début du film.
 
-À donner à l'utilisateur : d'abord un petit tableau (personnage, genre et âge de la voix à choisir, façon de parler), puis chaque boîte dans **son propre bloc à copier**, avec au-dessus son numéro et le nom. Dans le bloc : seulement les mots à dire. Mode d'emploi en 3 lignes :
-1. Ouvre Text to Dialogue dans ElevenLabs.
-2. Ajoute une boîte par numéro, choisis la voix, colle le texte. Un personnage garde toujours la même voix.
-3. Génère, télécharge le MP3 et envoie-le.
+```python
+from engine import voice
+MP3 = 'voix.mp3'
+voice.RYTHME = 185
+voice.PROTEGER = [(2.4, 3.2), (8.1, 10.0)]
+```
 
-Une partie ne dépasse pas 1 900 caractères (la limite est de 2 000 par génération) : `dialogue` coupe tout seul. S'il y a plusieurs parties, il envoie les MP3 dans l'ordre : `MP3=['partie1.mp3','partie2.mp3']`, le skill les colle. Sinon `MP3='voix.mp3'` comme d'habitude. Ne donne pas de nom de voix que tu n'as pas vérifié. Les menus peuvent changer : s'il ne trouve pas, demande une capture.
+Ces réglages sont facultatifs. En dehors des plages, `voix` resserre les silences d’au moins 0,18 s à 0,12 s, conserve jusqu’à 0,15 s aux bords, puis accélère si le débit est inférieur à la cible. Par défaut, compter 200 mots/min et une accélération maximale de 1,25. En dessous de 8 mots, le moteur évite de déduire un débit. Il ne ralentit jamais automatiquement une prise rapide.
+
+Les zones protégées conservent leur durée et leur vitesse. Un silence détecté qui les chevauche reste entier. Le réglage global de volume et de timbre reste actif. Pour préserver le minutage complet d’une prise déjà montée, choisir `voice.RAPIDE = False`. Pour nettoyer une piste hors du film, par exemple avec deux passages à préserver, utiliser
+
+```bash
+python3 SKILL/scripts/histoire.py nettoyer voix.mp3 sortie.wav --script texte.txt --rythme 185 --proteger 2.4:3.2 --proteger 8.1:10
+```
+
+Vérifier les temps avec `python3 SKILL/scripts/histoire.py voix mon-histoire --mots`. L’alignement s’effectue après le montage vocal. Le modèle de calage demande environ 300 Mo au premier usage. Si le modèle est indisponible, le découpage selon les silences devient approximatif. Vérifier les mots clés à la reprise d’une pause. Si un message indique une mauvaise correspondance, comparer le texte et l’enregistrement.
+
+Un changement de prise, d’ordre, de nombre de mots, de cible ou de zone protégée invalide le cache correspondant à la prochaine exécution de `voix`. Après tout changement de temps, reprendre les plans concernés, les bruitages et la musique, puis relancer `son` et refaire les images touchées jusqu’au retour en synchronisation.
+
+## Plusieurs voix, un seul MP3
+
+`histoire.py dialogue mon-histoire` regroupe les prises de parole dans l’ordre. Pour un générateur de dialogue, proposer un petit tableau des rôles, âges vocaux et façons de parler. Donner ensuite chaque réplique dans son propre bloc à copier, avec numéro et nom en dehors du bloc. Conserver la même voix par personnage.
+
+Le générateur peut recevoir des blocs séparés. La commande vise des parties de 1 900 caractères. Scinder d’abord toute réplique trop longue. Si plusieurs fichiers sont fournis, les ranger dans l’ordre avec `MP3=['partie1.mp3','partie2.mp3']`. Mesurer les plages de protection sur le fichier assemblé `voix_parties.wav` qui ajoute 0,20 s à chaque partie. Sur une piste unique ou assemblée, `jeu`, `gap` et `speed` ne déplacent aucune parole déjà enregistrée.
 
 ## Un fichier par personnage
-Chaque phrase indique qui parle avec `qui` (sans rien : `narrateur`). `MP3` devient un dictionnaire :
-```python
-MP3={'narrateur':'narrateur.mp3','maman':'maman.mp3'}
-LINES=[('n1','Ta mère t\'appelle.'),('m1','À table !',dict(qui='maman',emotion='shouts',gap=.2))]
-```
-`histoire.py textes mon-histoire` donne le texte de chaque personnage, dans l'ordre, sans aucun mot en trop. `voix` nettoie chaque fichier, le découpe phrase par phrase et remet tout dans l'ordre de `LINES`. Chaque MP3 contient les phrases dans le même ordre que son texte. Écoute impossible pour toi : fais vérifier le mélange.
 
-**Balises d'émotion (option).** `textes --emotions` ajoute `[whispers]`, `[excited]`, `[nervous]`, `[shouts]`, `[sighs]`... d'après `emotion`. Avec ElevenLabs, elles marchent seulement avec les modèles **Eleven v3 et v4** ; avec un autre modèle, elles peuvent être **lues à voix haute**. Donne donc toujours d'abord le texte sans balise, puis la version avec balises seulement s'il la veut, avec cet avertissement au-dessus du bloc. Une balise toutes les 3 ou 4 phrases suffit ; pas de `[long pause]`, les silences sont coupés de toute façon.
+```python
+from engine import voice
+MP3 = {'narrateur': 'narrateur.mp3', 'soeur': 'soeur.mp3'}
+voice.PROTEGER = {'soeur': [(0.1, 0.7)]}
+LINES = [
+    ('n1', 'Tu approches la main.', dict(jeu='action')),
+    ('s1', 'Pas touche !', dict(qui='soeur', jeu='suspense', emotion='shouts')),
+]
+```
+
+`histoire.py textes mon-histoire` prépare le texte de chacun. Chaque fichier doit contenir les prises de son personnage dans cet ordre. Sans `qui`, le moteur utilise `narrateur`. Le nettoyage protège les zones de **chaque fichier source**. Le remontage extrait ensuite les répliques individuelles. Indiquer les pauses internes par `PROTEGER` et les attentes **entre** les répliques par `gap` ou `jeu`. Ajuster le débit des répliques enregistrées à la prise.
+
+Pour un outil vocal qui reconnaît les balises de jeu, `textes --emotions` ou `dialogue --emotions` insère des indications telles que `[whispers]` ou `[shouts]` d’après `emotion`. Donner d’abord le texte sans balise. Certains outils lisent les indications à voix haute.
 
 ## Voix de brouillon
-`LINES=[(id, texte, options)]` : `gap` silence avant (0.12), `at` départ fixe, `voice`, `speed` (1.2), `pitch`.
 
-Voix : `femme` (la plus naturelle), `femme2`, `homme`, `homme2`. Enfant : `femme2`, `pitch=1.2` à `1.3`. Personne âgée : `pitch=.88, speed=1.05`. Le narrateur garde toujours la même voix ; chaque personnage a la sienne. Les nombres s'écrivent en chiffres. Mot mal lu : écris-le comme il se prononce, seulement dans la voix de brouillon. Laisse 0.3 à 0.7 s avant la dernière blague.
+Utiliser `LINES=[(id, texte, options)]`, avec un identifiant différent par réplique. Garder une voix par personnage parmi `femme`, `femme2`, `homme`, `homme2`. Tester `voice='femme2', pitch=1.2` pour une enfant et `pitch=.88, speed=1.05` pour une personne âgée. Les nombres en chiffres sont convertis pour la lecture.
+
+| Jeu choisi | Pause avant la réplique | Vitesse de synthèse |
+|---|---|---|
+| Aucun | 0,12 s en brouillon | 1,20 |
+| `jeu='action'` | 0,08 s | 1,25 |
+| `jeu='suspense'` | 0,38 s | 1,12 |
+| `jeu='emotion'` | 0,55 s | 1,03 |
+
+Le réglage explicite `gap` remplace la pause et `at` fixe le départ de la prise. `speed` remplace la vitesse de synthèse. Distinguer `jeu` du texte d’intention `emotion` envoyé à un service vocal.
 
 ## Musique
-`MUSIC=dict(gamme=..., sa=50, tempo=..., seed=NOM, motif=[(degre,temps),...])`. `sa` = note de base. Motif de 5 à 8 notes (0 = base), au début, changé au tournant, repris à la fin.
 
-Gammes : joyeuse, majeure, legere, reveuse, mineure, douce, dramatique, inquietante, sombre.
+`MUSIC=dict(gamme=..., sa=50, tempo=..., seed=NOM, motif=[(degre,temps),...])`. `sa` indique la note de base. Créer un motif de 5 à 8 notes (0 pour la base). Le faire évoluer au tournant et le reprendre à la fin.
 
-`M.bed(genre, de, a, k0, k1, tune=True)` remplit un passage, force de k0 à k1. Genres : tension, combat, amusant, explication, amour, melancolie, peur, mystere, victoire, nuit. Aussi : `M.motif(instrument,t,octave,battement,force,jusqua,repetitions)`, `M.n(instrument,t,duree,midi,force)`, `M.hit(t,k)` grand accent précédé d'un silence, `M.stop(t,d)`, `M.level((t,gain),...)`.
+Gammes disponibles — joyeuse, majeure, legere, reveuse, mineure, douce, dramatique, inquietante, sombre.
 
-Instruments : cordes, violoncelle, flute, clarinette, basson, piano, guitare, marimba, boite (à musique), cuivres, choeur, timbales, taiko, pizz, trem, harmonium, bass. Percussions des genres : façon djembé.
+`M.bed(genre, de, a, k0, k1, tune=True)` remplit un passage, de la force k0 à k1. Choisir parmi tension, combat, amusant, explication, amour, melancolie, peur, mystere, victoire, nuit. Utiliser aussi `M.motif(instrument,t,octave,battement,force,jusqua,repetitions)`, `M.n(instrument,t,duree,midi,force)`, `M.hit(t,k)` pour un grand accent précédé d’un silence, `M.stop(t,d)` et `M.level((t,gain),...)`.
 
-Change de musique avec la scène, pas à chaque plan. Moins de notes sous les phrases importantes.
+Instruments disponibles — cordes, violoncelle, flute, clarinette, basson, piano, guitare, marimba, boite (à musique), cuivres, choeur, timbales, taiko, pizz, trem, harmonium, bass.
+
+Changer de musique aux changements de scène. Alléger les notes sous les phrases importantes.
 
 ## Bruitages
-`A(nom, t, gain, pan, vitesse)` ; `A.whoosh(t,duree,f0,f1,pic,gain)`, `A.steps([temps],'terre'|'dur'|'bois'|'herbe'|'tapis')`, `A.amb(nom,de,a,gain)` ambiance, `A.cloth(t)`, `A.blow(t,g)` gros choc, `A.shards`, `A.debris`, `A.chalk(a,b)`, `A.heart(a,b,bpm0,bpm1)`, `A.ring`, `A.sub`, `A.slide(t,f0,f1,duree,gain)`, `A.to(nom,t)` finit pile à t, `A.hush(t,d)`.
 
-Chercher un nom : `python3 -c "import sys;sys.path.insert(0,'SKILL/scripts');from engine.sound import names;print(names('door'))"`. Familles : applause, bell, bird, breath, campfire, car_horn, cat, chicken, chime, clock_tick, cloth, cow, creak, crickets, crowd, dishes, dog, doorClose, doorOpen, doorbell, drink, drip, eat, footstep_*, forest, gasp, glass, heartbeat, impact*, laugh, leaves, magic, page_turn, pencil, phone_ring, pop, porcelain, rain, roar, scream, slap, snore, splash, thunder, traffic, water_flow, whip, whoosh, wind, zipper, boom-*.
+Utiliser `A(nom, t, gain, pan, vitesse)`, `A.whoosh(t,duree,f0,f1,pic,gain)`, `A.steps([temps],'terre'|'dur'|'bois'|'herbe'|'tapis')`, `A.amb(nom,de,a,gain)`, `A.cloth(t)`, `A.blow(t,g)`, `A.shards`, `A.debris`, `A.chalk(a,b)`, `A.heart(a,b,bpm0,bpm1)`, `A.ring`, `A.sub`, `A.slide(t,f0,f1,duree,gain)`, `A.to(nom,t)` pour finir pile à t et `A.hush(t,d)`.
 
-À placer : une ambiance discrète par lieu, un son pour chaque contact visible à son instant exact, un petit accent sur la blague. Moins de bruitages quand une phrase est dite. Gains : ambiances .03 à .10, détails .1 à .3, accents .3 à .6, le plus gros choc jusqu'à .9.
+Chercher un nom avec `python3 -c "import sys;sys.path.insert(0,'SKILL/scripts');from engine.sound import names;print(names('door'))"`. Familles disponibles — applause, bell, bird, breath, campfire, car_horn, cat, chicken, chime, clock_tick, cloth, cow, creak, crickets, crowd, dishes, dog, doorClose, doorOpen, doorbell, drink, drip, eat, footstep_*, forest, gasp, glass, heartbeat, impact*, laugh, leaves, magic, page_turn, pencil, phone_ring, pop, porcelain, rain, roar, scream, slap, snore, splash, thunder, traffic, water_flow, whip, whoosh, wind, zipper, boom-*.
+
+Placer une ambiance discrète par lieu, un son à l’instant du contact et un petit accent sur la blague. Doser les ambiances de .03 à .10, les détails de .1 à .3, les accents de .3 à .6 et le plus gros choc jusqu’à .9. Garder la parole intelligible.
 
 ## Équilibre
-`son` affiche la musique et les bruitages en dB par rapport à la voix. Bon : musique -11 à -16, bruitages -12 à -17, bruitage_max sous -6 ; vidéo finale vers -15 LUFS. Réglage : `MIX=dict(musique=-12, bruitages=-13)` ; plus bas = plus discret.
+
+`son` affiche la musique et les bruitages en dB par rapport à la voix. Viser une musique de −11 à −16 dB, des bruitages de −12 à −17 dB et un pic d’effet sous −6 dB. Vérifier la vidéo finale vers −15 LUFS. Utiliser `MIX=dict(musique=-12, bruitages=-13)` et réduire les valeurs pour un mixage plus discret.

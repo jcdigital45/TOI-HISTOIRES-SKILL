@@ -1,36 +1,30 @@
-# Rythme et jeu d'acteur
-Repères mesurés image par image sur 10 longues vidéos à succès du genre « tu es le héros » (13 à 22 minutes chacune). **La voix va vite, l'image reste calme.** C'est ce contraste qui fait pro. Une image agitée fait robot.
+# Rythme, regards et silences
 
-| Repère | Valeur visée |
-|---|---|
-| Durée d'un plan | médiane 1,2 à 1,9 s ; la plupart entre 0,7 et 3 s ; un plan de 4 à 8 s de temps en temps pour une émotion |
-| Première minute | 30 à 40 plans |
-| Voix | 200 à 230 mots par minute, 0,5 s au plus entre deux phrases |
-| Caméra | presque fixe : elle avance de 13 % pendant le plan (`cadre(..., k=t/T)`) |
-| Mouvement mesuré par `controle` | 1.0 à 2.7 |
+Choisir le temps d’un plan d’après ce que le public doit percevoir. Les durées suivantes servent à un premier montage. Les adapter à la diction, à l’âge du public et à la difficulté de lecture. Aucune mesure de durée ne prédit la rétention.
 
-## Jouer : un geste, une pause
-- Chaque plan contient **une seule action** : tourner la tête, lever une main, cligner, regarder ailleurs. Le geste dure 0,2 à 0,35 s, puis la pose est **tenue**.
-- Écris-la avec `gestes(t,[(0,pose),(moment,pose)])` : préparation, passage rapide et arrêt sont automatiques. `parle(t)` fait déjà un geste toutes les 1,3 s.
-- Place le geste **sur le mot important** de la voix (temps dans `voix.json`).
-- La tête et les yeux bougent d'abord, le corps après. Deux personnages ne bougent jamais au même instant (0,1 s d'écart au moins).
-- Visage de base : `blase`, `normal`, `fier` ; yeux mi-clos, petite bouche. Garde `peur`, `crie`, `rire` pour 1 plan sur 5 : ils frappent plus fort.
-- Jamais de mains qui s'agitent en boucle, de corps qui se balance ou de tremblement de caméra sans raison.
+| Intention | Jeu et son | Montage à essayer |
+|---|---|---|
+| Accroche | Un objet familier, une conséquence impossible, un témoin | Faire comprendre l’anomalie dans les premières secondes |
+| Comédie | Regard avant le corps, petite attente, réponse inattendue | 1 à 2 s par plan, laisser finir le gag |
+| Action | Fixer la géographie, accélérer à l’approche du contact | 0,5 à 1,2 s pour les inserts puis revenir au large |
+| Suspense | Son reconnaissable, attente, regard vers la source | Retarder la réponse. Garder une ambiance audible |
+| Décision | Faire diverger les deux mains ou les yeux et la bouche | 2 à 4 s, parfois 4 à 8 s si la pensée évolue |
+| Retombée | Relâcher les épaules, retrouver un motif sonore | Attendre que le geste se termine avant de couper |
 
-## Cadrer : des visages grands
-`s.cadre(pos, taille, plan, cote, haut, decal, k)` calcule la caméra. Plans : `yeux`, `visage`, `poitrine`, `taille`, `pied`, `large`.
-- La moitié des plans en `taille` ou `poitrine`, un quart en `visage` ou `yeux`, le reste en `pied` ou `large`. Un personnage en pied, seul au milieu d'un décor vide, fait amateur.
-- Jamais deux fois de suite le même plan. Personne sur un tiers de l'image : `decal=-.14` ou `.14`.
-- Assis sur un meuble : enlève `.52*taille` à la hauteur de `pos`.
-- Mets de la profondeur : un objet ou une épaule au premier plan, 1 à 4 personnes derrière qui font chacune une petite chose.
+## Tester une scène
 
-## Raconter sans la voix
-- **Compteur au-dessus des têtes** : `s.compteur(im,pos,taille,'80 cm',t_depuis_changement)`. Montre la règle de l'histoire (argent, note, jours, taille…). Il change **en même temps** que l'histoire, avec un son. Rouge `#d6322f` en danger, vert `#1f8a4c` en victoire.
-- **Carte de lieu** : `FX.carton(im,'LUNDI 8 H','la cuisine',t)` au début d'une nouvelle scène.
-- **Très gros plans d'objets**, environ un toutes les 8 à 10 s : `s.montre`, `s.ecran`, `s.carte` (`camera.md`). Ils **prouvent** ce que la voix dit : un nombre, un message, un titre. Une seule information par plan ; le nombre apparaît 0,3 s avant ou pile sur le mot.
-- **Le même objet revient à la fin avec un autre sens** : la montre qui comptait contre le héros compte pour lui.
-- **Comique froid** : il se passe une chose folle, les visages restent `blase` ou `fier`. `surpris` seulement sur le mot de la surprise, un court instant.
-- **Détails** toutes les 5 à 8 images : une main qui ouvre un sac, un écran de téléphone, une horloge, un mot sur un papier.
-- **Point de vue** : on voit les mains du héros devant soi, une ou deux fois par histoire.
+1. Définir ce que l’on croit juste avant et juste après. Couper sur la nouvelle information. Poser les regards, puis le mouvement de tête et enfin le poids du corps. Décaler les réactions en groupe. La simultanéité peut révéler un ordre ou une habitude.
+2. Privilégier un geste principal par plan. Tester une transition de 0,2 à 0,35 s, suivie d’une tenue lisible. Faire varier le départ, la vitesse et la posture de repos. Laisser les mains stables lors d’une hésitation du visage. Voir `references/jeu.md`.
+3. Choisir des plans taille ou poitrine pour l’échange, un large pour situer le danger et un détail pour la preuve. Filmer une seconde fois le même cadre si le changement de comportement y gagne. Garder le même axe entre deux regards. Une avancée discrète suffit souvent.
+4. Laisser la narration porter une intention ou une erreur. Laisser les images apporter le reste. Couper une version dès la fin de la phrase, une autre après le premier regard de la personne qui reçoit la nouvelle. Garder la plus claire.
+5. Pour la voix, utiliser 200 à 230 mots/minute comme repère de passage vif. Retirer les blancs accidentels. Conserver la pause qui permet de comprendre, même si plusieurs moments du récit en ont besoin. Ralentir un passage sensible et garder la musique en retrait.
 
-Ces repères décrivent une manière de filmer. Les personnages, les histoires, les décors et les textes doivent rester les tiens : ne recopie jamais une scène d'une autre chaîne.
+## Raconter sans écrire sur l’image
+
+Montrer une montre, un message sur un téléphone, un billet, un objet qui change de taille ou deux cadrages éloignés dans le temps. Faire revenir le même signal sonore. Dans une scène d’école, un sac qui passe d’une chaise au sol peut suffire à montrer qu’on garde une place. Éviter tout insert sans fonction. Réserver `s.compteur` et `FX.carton` aux versions avec incrustations explicitement demandées.
+
+## Lire les mesures
+
+Déclarer dans le module `film.py` les plans longs voulus, par exemple `TENUES={'s6':'Elle hésite avant de confier la cuillère.'}`. Utiliser `bilan` avant le rendu pour repérer les longues poses oubliées, la fin de voix coupée et les changements d’identité entre parties. Dans `controle`, examiner les zones immobiles et les mouvements trop forts en tenant compte de leur intention. Garder une pause délibérée même si elle fait baisser la moyenne.
+
+Pour une réplique qui doit finir avant une coupe précise, ajouter dans les options de la ligne `plan='ordre'`. Le contrôle `bilan` compare sa fin réelle à celle du plan désigné une fois la voix calée. Omettre ce champ pour un raccord sonore volontaire.

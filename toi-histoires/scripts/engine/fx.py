@@ -1,5 +1,6 @@
 """Drawn effects over the picture: streaks, sparks, ink impact frames, chalk drawings, motion blur."""
-import numpy as np,cv2,cairo,math
+import numpy as np,cv2,math
+from .dessin import cairo
 def ctx(W,H,k=1.):
     s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H);c=cairo.Context(s);c.scale(W/1920,W/1920);c.set_line_cap(cairo.LINE_CAP_ROUND);c.set_line_join(cairo.LINE_JOIN_ROUND);return s,c
 def over(im,s,a=1.,add=False,blur=0):
@@ -89,17 +90,17 @@ def whip(im,k,ang=0.,amount=.12):
 def flash(im,k):return cv2.addWeighted(im,1-.55*k,np.full_like(im,255),.55*k,0) if k>.01 else im
 def big_text(im,x,y,text,size=200,col=(1,.80,.12),rot=-.06):
     """bold number or one word drawn as part of a graphic (a stopwatch, a price tag). Not for captions."""
-    H,W=im.shape[:2];s,c=ctx(W,H);c.select_font_face('sans-serif',cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD);c.set_font_size(size);e=c.text_extents(text);c.translate(x,y);c.rotate(rot);c.move_to(-e.x_advance/2,size*.35);c.text_path(text);c.set_source_rgb(.135,.02,.40);c.set_line_width(size*.16);c.stroke_preserve();c.set_source_rgb(*col);c.fill();return over(im,s)
+    H,W=im.shape[:2];s,c=ctx(W,H);c.select_font_face('sans-serif',cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD);c.set_font_size(size);e=c.text_extents(text);c.translate(x,y);c.rotate(rot);c.move_to(-e[4]/2,size*.35);c.text_path(text);c.set_source_rgb(.135,.02,.40);c.set_line_width(size*.16);c.stroke_preserve();c.set_source_rgb(*col);c.fill();return over(im,s)
 
 def etiquette(im,x,y,texte,k=1.,col='#241a4a',encre=(1,1,1),t=9.,sens=0):
     """petit compteur qui flotte au-dessus d'une tete (taille, note, argent, jours...). x,y : bas du compteur (s.px). t : secondes depuis le dernier changement (il rebondit)"""
-    H,W=im.shape[:2];s,c=ctx(W,H);z=1+.28*math.exp(-7*max(t,0))*math.cos(t*20)*(t<1);T=46*k*z;c.select_font_face('sans-serif',0,1);c.set_font_size(T);e=c.text_extents(texte);w,h=e.x_advance+T*.85,T*1.42;X,Y,r=x-w/2,y-h,h*.34;C=[int(col[i:i+2],16)/255 for i in(1,3,5)]
+    H,W=im.shape[:2];s,c=ctx(W,H);z=1+.28*math.exp(-7*max(t,0))*math.cos(t*20)*(t<1);T=46*k*z;c.select_font_face('sans-serif',0,1);c.set_font_size(T);e=c.text_extents(texte);w,h=e[4]+T*.85,T*1.42;X,Y,r=x-w/2,y-h,h*.34;C=[int(col[i:i+2],16)/255 for i in(1,3,5)]
     def boite(o):a,b,ww,hh,q=X-o,Y-o,w+2*o,h+2*o,r+o;c.new_path();c.arc(a+q,b+q,q,math.pi,1.5*math.pi);c.arc(a+ww-q,b+q,q,1.5*math.pi,0);c.arc(a+ww-q,b+hh-q,q,0,.5*math.pi);c.arc(a+q,b+hh-q,q,.5*math.pi,math.pi);c.close_path()
-    c.save();c.translate(0,T*.10);boite(T*.09);c.set_source_rgba(0,0,0,.28);c.fill();c.restore();boite(T*.09);c.set_source_rgb(1,1,1);c.fill();boite(0);c.set_source_rgb(*C);c.fill();c.move_to(X+(w-e.x_advance)/2,Y+h/2+T*.36);c.set_source_rgb(*encre);c.show_text(texte);return over(im,s)
+    c.save();c.translate(0,T*.10);boite(T*.09);c.set_source_rgba(0,0,0,.28);c.fill();c.restore();boite(T*.09);c.set_source_rgb(1,1,1);c.fill();boite(0);c.set_source_rgb(*C);c.fill();c.move_to(X+(w-e[4])/2,Y+h/2+T*.36);c.set_source_rgb(*encre);c.show_text(texte);return over(im,s)
 def carton(im,titre,sous='',t=0.,T=1.6):
     """carte de lieu ou de temps en haut a gauche : 'LUNDI 8 H' / 'la cuisine'. Glisse, reste, repart"""
     if not 0<=t<T:return im
-    H,W=im.shape[:2];s,c=ctx(W,H);k=1-(1-min(t/.22,1))**3;k*=1-max(0,min((t-T+.18)/.18,1))**2;c.select_font_face('sans-serif',0,1);c.set_font_size(54);w=c.text_extents(titre).x_advance;c.set_font_size(36);w=max(w,c.text_extents(sous).x_advance)+64;h=132 if sous else 88;c.translate(56-(1-k)*(w+80),52);c.rectangle(7,8,w,h);c.set_source_rgba(0,0,0,.30);c.fill();c.rectangle(0,0,w,h);c.set_source_rgb(.99,.96,.90);c.fill();c.rectangle(0,0,12,h);c.set_source_rgb(1.,.55,.10);c.fill();c.set_source_rgb(.10,.05,.22);c.set_font_size(54);c.move_to(38,64);c.show_text(titre);c.set_font_size(36);c.move_to(38,110);c.show_text(sous);return over(im,s)
+    H,W=im.shape[:2];s,c=ctx(W,H);k=1-(1-min(t/.22,1))**3;k*=1-max(0,min((t-T+.18)/.18,1))**2;c.select_font_face('sans-serif',0,1);c.set_font_size(54);w=c.text_extents(titre)[4];c.set_font_size(36);w=max(w,c.text_extents(sous)[4])+64;h=132 if sous else 88;c.translate(56-(1-k)*(w+80),52);c.rectangle(7,8,w,h);c.set_source_rgba(0,0,0,.30);c.fill();c.rectangle(0,0,w,h);c.set_source_rgb(.99,.96,.90);c.fill();c.rectangle(0,0,12,h);c.set_source_rgb(1.,.55,.10);c.fill();c.set_source_rgb(.10,.05,.22);c.set_font_size(54);c.move_to(38,64);c.show_text(titre);c.set_font_size(36);c.move_to(38,110);c.show_text(sous);return over(im,s)
 def pouvoir(im,k=1.,col=(.25,.55,1.),x=None,y=None):
     """le signe visuel du pouvoir : le monde prend une couleur, une lumière part de (x,y). k 0..1. Garde la MÊME couleur dans toute l'histoire"""
     if k<=.01:return im

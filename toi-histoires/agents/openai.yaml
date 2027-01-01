@@ -1,0 +1,4 @@
+interface:
+  display_name: "TOI Histoires"
+  short_description: "Écrire et animer des histoires YouTube en français"
+  default_prompt: "Utilise $toi-histoires pour écrire un épisode en « tu » avec des personnages attachants et une fin surprenante."

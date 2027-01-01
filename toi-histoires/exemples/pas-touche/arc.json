@@ -1,0 +1,18 @@
+{
+  "duree": 1200,
+  "roles": {
+    "toi": {"desir":"Aller à l’école sans escorte", "geste":"Cacher la montre sous sa manche", "erreur":"Elle aime commander", "voix":"Négocier et se reprendre"},
+    "soeur": {"desir":"Diriger son concert", "geste":"Battre deux temps", "erreur":"Il ne demandera jamais de l’aide", "voix":"Compter à mi-voix"},
+    "marcel": {"desir":"Protéger les enfants", "geste":"Partir trop tôt", "erreur":"Tout anticiper est une qualité", "voix":"Réponses courtes et très polies"}
+  },
+  "sequences":[
+    {"fin":120,"etape":"accroche","qui":"soeur","question":"À qui dit-elle pas touche ?","decision":"Arrêter les gardes d’un signe.","preuve":"Marcel claque des talons un temps avant les autres.","plante":["depart","cuillere"]},
+    {"fin":300,"etape":"scene","qui":"toi","question":"Pourquoi voulais-tu faire disparaître les gardes ?","decision":"Demander à ta sœur de te couvrir pour traverser la cour.","preuve":"Un ami rebrousse chemin devant l’escorte."},
+    {"fin":480,"etape":"scene","qui":"marcel","question":"Comment donner de l’espace aux enfants ?","decision":"Garder ses hommes au portail et convenir d’un signal.","preuve":"Deux coups de cuillère sur la grille rappellent l’escorte.","reprend":["cuillere"]},
+    {"fin":660,"etape":"victoire","qui":"toi","question":"Peux-tu rentrer avec tes copains ?","decision":"Renvoyer les gardes pour de bon.","preuve":"Tes amis te rejoignent. Ta sœur replie sa partition et te suit de loin.","plante":["partition"]},
+    {"fin":840,"etape":"prix","qui":"soeur","question":"Combien de répétitions a-t-elle ratées ?","decision":"Rater la dernière répétition pour suivre les voitures noires.","preuve":"Tu repères les absences notées au dos de la partition.","reprend":["partition"]},
+    {"fin":990,"etape":"scene","qui":"soeur","question":"Les voitures vont-elles s’arrêter ?","decision":"Bloquer leur accès devant le portail.","preuve":"Les phares s’immobilisent. Dans la salle le pupitre reste vide."},
+    {"fin":1110,"etape":"choix","qui":"toi","question":"Acceptes-tu de rappeler les gardes ?","decision":"Tendre la main et attendre la cuillère.","cout":"Révéler à tes amis que tu as toujours besoin d’une escorte.","preuve":"Deux coups sur la grille. Le premier copain attend quand même à tes côtés.","reprend":["cuillere"]},
+    {"fin":1200,"etape":"fin","qui":"marcel","question":"Qui donnera le premier applaudissement ?","decision":"Retenir ses mains jusqu’au signal.","preuve":"Elle le regarde et lève sa baguette. Il part enfin à temps.","reprend":["depart"]}
+  ]
+}

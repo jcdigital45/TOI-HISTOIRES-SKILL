@@ -5,7 +5,8 @@ Tout est dessine ici, sans fichier. Un nom = une image :
   IMAGES (une fois)     : 'calendrier' 'dessin|1' 'photo|1' 'oeuvre|0..4' 'horizon|nuit' 'horizon|jour' 'horloge' 'carte' 'emploi' 'postit|texte' 'journal' 'liste|a/b/c' 'tapis|1' 'fenetre|1' 'vitrine|pain'
                           'affiche|voyage' (voyage, concert, sport, espace, fruits, ville, animaux, film)
                           'texte|MOT|#encre|#fond' 'craie|ligne 1/ligne 2' 'etiquette|CAFE|#couleur' """
-import math,random,numpy as np,cv2,cairo
+import math,random,numpy as np,cv2
+from .dessin import cairo
 POLIS=('marbre','marbre_noir','damier','travertin','chevron','eau');METAUX=('or','or_rose','argent')
 REP=dict(marbre=.42,marbre_noir=.42,damier=.5,travertin=.42,chevron=.62,boiserie=1.,boiserie_or=1.,damas=.8,capitonne=2.6,velours=1.2,eau=.25,pelouse=.12,pierre=.4,**{'or':1.},or_rose=1.,argent=1.,feuilles=1.25,fleurs=1.1,etoiles=.8,losanges=1.6,ciment=1.25,ciment2=1.5,metro=1.6,faience=1.1,lambris=1.,vichy=3.2,rayures=2.4,plaid=1.5,pois=2.2,bitume=.22,dalles=.5,crepi=.35,gazon=.45)
 def h(c):c=c.lstrip('#');return [int(c[i:i+2],16)/255 for i in(0,2,4)]
@@ -18,8 +19,8 @@ def bruit(im,k=.05,f=6,seed=1):
 F='Fira Sans'
 def txt(c,t,x,y,z,col,gras=True,al='c',maxw=None,ital=False,police=None):
     c.select_font_face(police or F,1 if ital else 0,1 if gras else 0);c.set_font_size(z);e=c.text_extents(t)
-    if maxw and e.x_advance>maxw:z*=maxw/e.x_advance;c.set_font_size(z);e=c.text_extents(t)
-    c.set_source_rgb(*h(col));c.move_to(x-(e.x_advance/2 if al=='c' else 0 if al=='g' else e.x_advance),y+z*.35);c.show_text(t);return e.x_advance
+    if maxw and e[4]>maxw:z*=maxw/e[4];c.set_font_size(z);e=c.text_extents(t)
+    c.set_source_rgb(*h(col));c.move_to(x-(e[4]/2 if al=='c' else 0 if al=='g' else e[4]),y+z*.35);c.show_text(t);return e[4]
 def rr(c,x,y,w,hh,r):c.new_sub_path();[c.arc(x+(w-r if i in(0,3) else r),y+(hh-r if i<2 else r),r,a,a+math.pi/2) for i,a in((0,0),(1,math.pi/2),(2,math.pi),(3,1.5*math.pi))];c.close_path()
 def ell(c,x,y,a,b,col,rot=0.):c.save();c.translate(x,y);c.rotate(rot);c.scale(a,b);c.arc(0,0,1,0,7);c.restore();c.set_source_rgb(*h(col));c.fill()
 def poly(c,P,col):c.move_to(*P[0]);[c.line_to(*p) for p in P[1:]];c.close_path();c.set_source_rgb(*h(col));c.fill()
@@ -266,7 +267,7 @@ def image(nom):
                 x+=w+r.uniform(4,14)
         c.move_to(560,0);c.line_to(700,0);c.line_to(430,512);c.line_to(290,512);c.close_path();c.set_source_rgba(1,1,1,.13);c.fill();return fin(s)
     if k=='texte':
-        t,e,f=(a+['#f6ecd6','#8a3a2f'][len(a)-1:])[:3] if len(a)<3 else a[:3];z=200;s0=cairo.ImageSurface(cairo.FORMAT_RGB24,8,8);c0=cairo.Context(s0);c0.select_font_face(F,0,1);c0.set_font_size(z);w=c0.text_extents(t).x_advance;W=int(min(2048,w+z*1.0));s,c=toile(W,300,f);txt(c,t,W/2,152,z,e,maxw=W-z*.5);return fin(s)
+        t,e,f=(a+['#f6ecd6','#8a3a2f'][len(a)-1:])[:3] if len(a)<3 else a[:3];z=200;s0=cairo.ImageSurface(cairo.FORMAT_RGB24,8,8);c0=cairo.Context(s0);c0.select_font_face(F,0,1);c0.set_font_size(z);w=c0.text_extents(t)[4];W=int(min(2048,w+z*1.0));s,c=toile(W,300,f);txt(c,t,W/2,152,z,e,maxw=W-z*.5);return fin(s)
     if k=='craie':
         s,c=toile(1536,480,'#2f5547');im=bruit(fin(s),.10,3);s=cairo.ImageSurface(cairo.FORMAT_ARGB32,1536,480);c=cairo.Context(s);L=(a or['']) [0].split('/');z=min(118,360/max(1,len(L))*.86);[txt(c,t,768,240+(i-(len(L)-1)/2)*z*1.22,z,'#f2f1e4',False,maxw=1420,ital=True) for i,t in enumerate(L)];s.flush();A_=np.ndarray((480,1536,4),np.uint8,s.get_data())[...,3:]/255.;g=np.random.default_rng(1).random((480,1536,1));return np.clip(im*(1-A_*.0)+A_*(np.array([242,241,228])-im)*(.62+.38*g),0,255).astype(np.uint8)
     if k=='ardoise':

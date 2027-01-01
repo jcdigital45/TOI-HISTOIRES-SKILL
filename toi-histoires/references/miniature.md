@@ -26,7 +26,7 @@ Repérées sur les vidéos les plus vues du format. Choisis celle qui montre le 
 - **Coin en bas à droite** libre pour la durée.
 - **Mains** rondes et souples, quatre doigts.
 
-## 3. Donner l'invite 4K à copier (toujours)
+## 3. Préparer les propositions 4K
 À chaque vidéo, donne **2 invites complètes, numérotées, chacune seule dans son bloc à copier**, avec 2 mises en scène différentes. L'utilisateur les colle lui-même dans son générateur. Règles :
 - Invite finie : aucun crochet, aucun choix à faire, aucune explication dans le bloc. Au-dessus de chaque bloc : une ligne en français qui dit ce qu'on verra et le texte affiché.
 - Envoie aussi `casting.jpg` et `assets/exemple-miniature.jpg` : à joindre à l'invite (la première image pour les personnages, la seconde pour le style). L'invite dit à quoi sert chaque image.
@@ -38,7 +38,7 @@ ffmpeg -i image.png -vf "scale=3840:2160:force_original_aspect_ratio=increase:fl
 ```
 Agrandir garde les contours nets mais n'invente pas de détails : dis-le. YouTube recommande 3840 x 2160, 16:9, JPG ou PNG, jusqu'à 50 Mo depuis un ordinateur ; depuis un téléphone la limite peut être 2 Mo (alors `-q:v 5`).
 
-Si un générateur d'images est connecté (Higgsfield par exemple), propose en une ligne de créer l'image toi-même en annonçant le prix ; ne dépense rien sans accord.
+Obtenir un accord explicite sur le concept et le texte avant de générer une image. Préciser tout coût connu avant accord. Pour une référence déjà fournie, réutiliser son identité visuelle dans la scène validée.
 
 Prompt (en anglais, plus fiable ; seul le texte affiché est en français) :
 
@@ -71,7 +71,7 @@ Regarde l'image, puis imagine-la en 160 x 90 :
 4. Mains, bras et pieds naturels, une seule fois chaque personnage (sauf avant / après), coin en bas à droite libre ?
 5. Les couleurs claquent-elles à côté d'autres miniatures ?
 
-Si un point échoue, corrige le prompt et recommence une fois. Ne promets jamais un taux de clic.
+Si un point échoue, corriger le prompt et vérifier que la validation couvre la nouvelle version. Ne promets jamais un taux de clic.
 
 ## Secours sans générateur
 `histoire.py miniature mon-histoire 5.2 "TEXTE" MOT gauche` utilise le moteur 3D. Ajoute `def miniature(s,W,H)` à la classe avec un gros plan exprès. Rendu plus simple : préviens l'utilisateur.

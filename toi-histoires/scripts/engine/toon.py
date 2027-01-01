@@ -1,7 +1,8 @@
 """The cast: flat ink-line people with ball heads, posed on a small 3D skeleton and drawn through the film camera.
 Local axes of a person: x = own right, y = forward, z = up, metres, feet at 0. heading 0 looks along +y of the place."""
-import math,cairo,numpy as np
-INK=(.085,.03,.20);SKIN=(.945,.905,.965)
+import math,numpy as np
+from .dessin import cairo
+INK=(.085,.03,.20);SKIN=(1.,1.,1.)
 PEAUX=dict(ebene='#7a4a30',brun='#9c6240',caramel='#c08a5c',miel='#dcae84',clair='#f3d3ba')      # skin=None : tête blanche (par défaut) ; 'brun' ou un code '#...'
 hx=lambda h:tuple(int(h[i:i+2],16)/255 for i in(1,3,5)) if isinstance(h,str) else tuple(h)
 mixc=lambda a,b,k:tuple(x*(1-k)+y*k for x,y in zip(a,b))
@@ -66,8 +67,13 @@ MOOD=dict(                                           # eyes, brow height, brow t
  blase=dict(eyes='half',brow=(-.02,.0),mouth='flat'),colere=dict(eyes='angry',brow=(-.10,.42),mouth='frown'),crie=dict(eyes='angry',brow=(-.10,.45),mouth='shout',k=1.),surpris=dict(eyes='wide',brow=(.16,-.10),mouth='o',k=1.),peur=dict(eyes='wide',brow=(.12,-.42),mouth='wavy',sweat=1),
  triste=dict(eyes='dot',brow=(.04,-.40),mouth='frown'),pleure=dict(eyes='cry',brow=(.04,-.45),mouth='shout',k=.7),douleur=dict(eyes='squeeze',brow=(-.06,.36),mouth='grit',sweat=1),pense=dict(eyes='dot',brow=(.0,.10),brow2=(.12,-.20),mouth='side',look=(.5,-.6)),
  amour=dict(eyes='heart',brow=(.08,-.15),mouth='open',k=.8,blush=1),timide=dict(eyes='dot',brow=(.04,-.25),mouth='smile',blush=1),fatigue=dict(eyes='half',brow=(.0,-.35),mouth='flat',bags=1),endormi=dict(eyes='closed',brow=(.02,-.10),mouth='o',k=.35),malin=dict(eyes='half',brow=(-.06,.34),mouth='grin'),emerveille=dict(eyes='star',brow=(.10,-.15),mouth='open',k=1.),calme=dict(eyes='closed',brow=(.03,-.08),mouth='smile'),parle=dict(eyes='dot',brow=(.03,-.12),mouth='talk',k=.6))
+MOOD.update(
+    patronne=dict(eyes='half', brow=(.04,.06), brow2=(.12,-.20), mouth='smirk', blush=.95),
+    brave=dict(eyes='angry', brow=(-.06,.32), mouth='flat', blush=.35),
+    soulage=dict(eyes='closed', brow=(.05,-.16), mouth='smile', blush=.8),
+)
 def face(mood='normal',**k):
-    """a face: a mood plus your own changes, e.g. face('khush',look=(.6,0),k=.5)"""
+    """a face: a mood plus your own changes, e.g. face('content',look=(.6,0),k=.5)"""
     return {**MOOD[mood],**k}
 def draw_eye(p,kind,sg,R,look,lash,blink=0.,o=1.):
     """eye at the origin, unit = head radius pixels R, y down"""
@@ -131,7 +137,7 @@ def draw_mouth(p,kind,R,k=1.):
         c.close_path();q=c.copy_path();c.set_source_rgb(1,1,1);c.fill();c.save();c.append_path(q);c.clip();c.set_source_rgb(*ink);c.set_line_width(L*.55);[(c.move_to(x*R,-.2*R),c.line_to(x*R,.3*R)) for x in(-.085,0,.085)];c.move_to(-.3*R,.012*R);c.line_to(.3*R,.012*R);c.stroke();c.restore();c.new_path();c.append_path(q);c.set_source_rgb(*ink);c.set_line_width(L*1.1);c.stroke()
     elif kind=='tongue':c.move_to(-.10*R,0);c.curve_to(0,.05*R,.05*R,.03*R,.11*R,-.04*R);c.stroke();c.save();c.translate(.06*R,.045*R);c.scale(.045*R,.06*R);c.arc(0,0,1,0,7);c.restore();c.set_source_rgb(*T);c.fill_preserve();c.set_source_rgb(*ink);c.set_line_width(L*.8);c.stroke()
 # ------------------------------------------------------------------ hands
-def draw_hand(p,x,y,ang,S,shape='rest',flip=1,col=SKIN,over=None,wrist=0.):
+def draw_hand(p,x,y,ang,S,shape='rest',flip=1,col=SKIN,over=None,wrist=0.,objet_echelle=1.,objet_flip=None):
     """main de dessin anime : une seule silhouette souple (paume et doigts fondus), puis de petits plis entre les doigts.
     ang: direction des doigts. S: pixels par metre. flip: cote du pouce. over(): objet tenu. wrist: largeur d'un bras nu a raccorder"""
     c=p.c;c.save();c.translate(x,y);c.rotate(ang);c.scale(1,flip);r=.060*S;lw=p.lw*.92;c.set_line_cap(cairo.LINE_CAP_ROUND);c.set_line_join(cairo.LINE_JOIN_ROUND)
@@ -150,30 +156,38 @@ def draw_hand(p,x,y,ang,S,shape='rest',flip=1,col=SKIN,over=None,wrist=0.):
         c.set_source_rgba(*p.ink,al);c.set_line_width(lw*.72)
         for x0,y0,x1,y1 in L:c.new_path();c.move_to(x0*r,y0*r);c.curve_to((x0*.6+x1*.4)*r,(y0*.5+y1*.5)*r+.04*r,(x0*.3+x1*.7)*r,(y0*.3+y1*.7)*r+.03*r,x1*r,y1*r);c.stroke()
     def ombre():
-        g=cairo.LinearGradient(0,-1.2*r,0,1.2*r);g.add_color_stop_rgba(0,*dk(col,.35),.0);g.add_color_stop_rgba(1,*dk(col,.35),.30);c.set_source(g);c.new_path();c.save();c.translate(.55*r,.10*r);c.scale(.78*r,.66*r);c.arc(0,0,1,0,7);c.restore();c.fill()
+        g=cairo.LinearGradient(0,-1.2*r,0,1.2*r);g.add_color_stop_rgba(0,*dk(col,.35),.0);g.add_color_stop_rgba(1,*dk(col,.35),.18);c.set_source(g);c.new_path();c.save();c.translate(.55*r,.10*r);c.scale(.72*r,.61*r);c.arc(0,0,1,0,7);c.restore();c.fill()
     def tenu():
-        if over:c.save();over(c,r);c.restore()
+        if over:
+            c.save()
+            if objet_flip is not None:c.scale(1,objet_flip*flip)
+            over(c,r*objet_echelle)
+            c.restore()
+    if shape not in ('rest','open','flat','stop','fist','hold','thumb','point','peace'):
+        shape='rest'
     if shape in('rest','open','flat','stop'):
-        F_={'rest':[(.90,-.40,-.05,1.05,.42,.54),(1.02,.04,.0,1.18,.38,.56),(.92,.46,.06,1.02,.32,.52)],
+        F_={'rest':[(.90,-.48,-.12,1.00,.16,.53),(1.02,.0,-.04,1.20,.17,.57),(.92,.46,.04,1.13,.14,.53)],
             'open':[(.85,-.58,-.52,1.28,-.10,.56),(1.10,-.02,-.02,1.48,.0,.60),(.90,.55,.46,1.28,.10,.56)],
             'flat':[(.95,-.52,-.06,1.12,.10,.58),(1.10,.0,.0,1.30,.05,.62),(.98,.52,.06,1.12,-.02,.58)],
             'stop':[(.88,-.56,-.26,1.22,-.03,.58),(1.10,.0,.0,1.40,.0,.62),(.90,.55,.26,1.22,.03,.58)]}[shape]
-        T_={'rest':(.25,.62,.70,.88,-.35,.58),'open':(.20,.62,1.15,1.10,-.20,.58),'flat':(.30,.66,.75,.92,-.30,.58),'stop':(.20,.62,1.05,1.05,-.20,.58)}[shape]
+        T_={'rest':(.27,.58,1.15,1.0,-.65,.57),'open':(.22,.52,1.44,1.13,-.14,.55),'flat':(.30,.66,.75,.92,-.30,.58),'stop':(.24,.54,1.32,1.05,-.15,.57)}[shape]
         if over:group([],F_,False);tenu();group([(.52,.02,.94,.86)],[T_])
-        else:group([(.52,.02,.94,.76 if shape in('rest','flat') else .84)],F_+[T_])
+        else:group([(.55,.0,.90,.71 if shape in('rest','flat') else .80)],F_+[T_])
         ombre()
-        if shape in('rest','flat'):plis([(1.05,-.20,1.86,-.02+(.14 if shape=='rest' else -.2)),(1.05,.26,1.82,.44+(.10 if shape=='rest' else -.16))])
-        else:plis([(.78,.40,.52,.62)],.55)
+        if shape=='rest':
+            plis([(1.12,-.24,1.91,-.15),(1.21,.23,2.04,.39),(.67,.53,1.24,.79)])
+        elif shape=='flat':plis([(1.05,-.20,1.86,-.22),(1.05,.26,1.82,.28)])
+        else:plis([(.96,.43,.61,.70),(.89,-.12,1.21,-.24),(1.03,.17,1.23,.25)],.69)
     elif shape in('fist','hold','thumb'):
         tenu();T_=(.15,.55,.05,.98,-.30,.60) if shape!='thumb' else (.35,.55,1.45,1.35,-.12,.64)
-        group([(.62,.0,1.02,.94)],[(1.02,-.52,.1,.38,.5,.60),(1.16,-.02,.05,.36,.4,.62),(1.04,.48,.0,.36,.2,.58)]+([T_] if shape=='thumb' else []));ombre();plis([(1.05,-.28,1.60,-.24),(1.05,.22,1.62,.26)])
+        group([(.62,.0,1.02,.94)],[(1.02,-.52,.1,.38,.5,.60),(1.16,-.02,.05,.36,.4,.62),(1.04,.48,.0,.36,.2,.58)]+([T_] if shape=='thumb' else []));ombre();plis([(.75,-.29,1.59,-.24),(.92,.19,1.59,.30)])
         if shape!='thumb':          # pouce replie devant les doigts
             c.new_path();finger(T_);c.set_source_rgb(*p.ink);c.set_line_width(T_[5]*r+lw*1.5);c.stroke();finger(T_);c.set_source_rgb(*col);c.set_line_width(T_[5]*r);c.stroke();c.new_path();c.save();c.translate(.12*r,.45*r);c.scale(.42*r,.36*r);c.arc(0,0,1,0,7);c.restore();c.set_source_rgb(*col);c.fill()
     elif shape=='point':
         group([(.58,.05,.96,.90)],[(1.0,-.42,-.02,1.75,.02,.60),(1.10,.08,.05,.40,.4,.60),(.98,.54,.05,.36,.3,.56)]);ombre();plis([(1.05,-.10,1.58,-.06),(1.02,.34,1.50,.38)])
         f=(.20,.55,.0,.95,-.25,.56);c.new_path();finger(f);c.set_source_rgb(*p.ink);c.set_line_width(f[5]*r+lw*1.5);c.stroke();finger(f);c.set_source_rgb(*col);c.set_line_width(f[5]*r);c.stroke();tenu()
     elif shape=='peace':
-        group([(.55,.0,.96,.90)],[(.98,-.42,-.26,1.60,-.02,.58),(1.0,.12,.20,1.60,.02,.58),(.98,.58,.1,.34,.3,.54)]);ombre();plis([(1.08,-.16,.86,-.10)])
+        group([(.55,.0,.96,.90)],[(.98,-.42,-.26,1.60,-.02,.58),(1.0,.12,.20,1.60,.02,.58),(.98,.58,.1,.34,.3,.54),(.20,.62,.8,.83,-.91,.57)]);ombre();plis([(1.08,-.16,.86,-.10)])
     c.restore()
 # ------------------------------------------------------------------ hair
 def _strands(c,R,n,col,cx=0.,top=-1.05,a0=-1.25,a1=1.25,w=.018,al=.5,ln=1.):
@@ -183,21 +197,47 @@ def _strands(c,R,n,col,cx=0.,top=-1.05,a0=-1.25,a1=1.25,w=.018,al=.5,ln=1.):
 from .corps import Corps
 class Toon(Corps):
     """one person. Everything that makes them recognisable is set here once and never changes between shots."""
-    def __init__(s,name='toi',size=1.,head=1.,wide=1.,hair='meche',hair_col='#2a1a3e',top='hoodie',top_col='#ff9f1c',trim=None,inner='#ffffff',bottom='jean',bottom_col='#1f5a6b',shoe='#ffffff',shoe_col='#dba832',soulier='basket',cou=None,revers=None,pattern=None,pat_col=None,lash=False,brow=1.,moustache=None,moustache_col=None,barbe=None,lunettes=None,chapeau=None,chapeau_col='#d6433b',acc=(),skin=None,age='jeune',badge=None):
+    def __init__(s,name='toi',size=1.,head=1.,wide=1.,hair='meche',hair_col='#2a1a3e',top='hoodie',top_col='#ff9f1c',trim=None,inner='#ffffff',bottom='jean',bottom_col='#1f5a6b',shoe='#ffffff',shoe_col='#dba832',soulier='basket',cou=None,revers=None,pattern=None,pat_col=None,lash=False,brow=1.,moustache=None,moustache_col=None,barbe=None,lunettes=None,chapeau=None,chapeau_col='#d6433b',acc=(),skin=None,age='jeune',badge=None,sac_col='#7a4bd0',attaches_col='#ff399a',solaires=False):
         s.__dict__.update({k:v for k,v in locals().items() if k!='s'});s.col=hx(top_col);s.bot=hx(bottom_col);s.tr=hx(trim) if trim else lt(s.col,.55);s.inn=hx(inner);s.hc=hx(hair_col);s.sk=hx(PEAUX.get(skin,skin)) if skin else SKIN;s.pc=hx(pat_col) if pat_col else lt(s.col,.45);s.shc=hx(shoe);s.sh2=hx(shoe_col)
         s.cou=cou or('roule' if top=='blazer' else 'cravate');s.rev=hx(revers) if revers else dk(s.col,.42) if top=='costume' else lt(s.col,.16);s.short=top in('tshirt','chemise','robe','ecole','pagne','maillot','tunique');s.armw=.138 if not s.short else .128
+        if solaires and not lunettes:
+            s.lunettes = '#080816'
     # ---- skeleton
     def bones(s,q,pos,heading):
         k=s.size;HK=s.head*q.get('tete',1.);H=Rz(heading);O=V(*pos) if len(pos)>2 else V(*pos,0);sq=q.get('squash',1.);SQ=V(1/math.sqrt(sq),1/math.sqrt(sq),sq);roll=Ry(q.get('roll',0.))@Rx(-q.get('tilt',0.));piv=V(*q.get('pivot',(0,0,0)))
         w=lambda p:H@(roll@((np.asarray(p,float)-piv)*k*SQ)+piv*k)+O;hip=V(0,0,.62)+V(*q.get('hip',(0,0,0)));ln=q.get('lean',0.);sd=q.get('side',0.);tw=q.get('twist',0.);U=Rz(tw)@Ry(sd)@Rx(-ln);ch=hip+U@V(0,0,.44);hd=ch+Ry(sd*.6)@Rx(-ln*.6)@V(0,0,.335*(.55+.45*HK) if HK<1.4 else .031+.31*HK)+V(*q.get('headoff',(0,0,0)));J=dict(hip=w(hip),ch=w(ch),head=w(hd),kh=.31*k*HK,H=H@roll,U=U,k=k,w=w,q=q)
         for sd_,sg in(('L',-1),('R',1)):
-            a=ch+U@V(sg*.168*s.wide,0,-.052);h=q.get('h'+sd_) or {};t=h.get('p')
+            h=q.get('h'+sd_) or {}
+            t=h.get('p')
+            ecart,avance,hausse=h.get('epaule',(0.,0.,0.))
+            a=ch+U@V(sg*(.168*s.wide+ecart),avance,-.052+hausse)
             if t is None:t=a+U@V(sg*.075,.085,-.372)
             elif h.get('from')=='chest':t=ch+U@V(*t)
             elif h.get('from')=='head':t=hd+V(*t)
             t=np.asarray(t,float)
-            if h.get('world') is not None:t=(roll.T@((H.T@(np.asarray(h['world'],float)-O))/1.)/k)/SQ
-            e,t2=ik(a,t,.205,.215,U@V(*h.get('pole',(sg*.42,-1.,-.35))));J['a'+sd_]=[w(a),w(e),w(t2)];J['g'+sd_]=h;fp=q.get('f'+sd_,{});ft=V(*fp.get('p',(sg*.105,0,0)));hp=hip+Rz(tw*.4)@V(sg*.098*s.wide,0,.0);kn,ft2=ik(hp,ft+V(0,0,.085),.270,.270,Rz(fp.get('toe',0.)*.5)@V(*fp.get('pole',(sg*.10,1,.1))));J['l'+sd_]=[w(hp),w(kn),w(ft2)];J['t'+sd_]=(H@roll@Rz(-fp.get('toe',.42*sg))@Rx(-fp.get('pitch',0.))@V(0,1,0));J['u'+sd_]=H@roll@Rz(-fp.get('toe',0))@Rx(-fp.get('pitch',0.))@V(0,0,1)
+            if h.get('world') is not None:
+                local = H.T @ (np.asarray(h['world'],float)-O) / k
+                t = piv + (roll.T @ (local-piv)) / SQ
+            if 'sac' in s.acc:
+                # L'ancre de la bretelle est commune à la main et au trait dessiné.
+                J['sac'+sd_] = w(ch + U @ V(sg*.125*s.wide,.115*s.wide,-.122))
+            e,t2=ik(a,t,.205,.215,U@V(*h.get('pole',(sg*.42,-1.,-.35))))
+            J['a'+sd_]=[w(a),w(e),w(t2)]
+            J['g'+sd_]=h
+            fp=q.get('f'+sd_,{})
+            ft=V(*fp.get('p',(sg*.105,0,0)))
+            hp=hip+Rz(q.get('bassin',tw*.4))@V(sg*.098*s.wide,0,0)
+            toe=fp.get('toe',.42*sg)
+            pitch=fp.get('pitch',0.)
+            pied=Rz(-toe)@Rx(-pitch)
+            # Conserver la garde au sol du bord le plus bas, pointe ou talon.
+            ft[2]+=max(0.,.205*math.sin(pitch),-.088*math.sin(pitch))
+            cible=(ft+pied@V(0,0,.085))/SQ
+            kn,ft2=ik(hp,cible,.270,.270,Rz(-toe*.5)@V(*fp.get('pole',(sg*.10,1,.1))))
+            J['l'+sd_]=[w(hp),w(kn),w(ft2)]
+            J['t'+sd_]=H@roll@pied[:,1]
+            J['u'+sd_]=H@roll@pied[:,2]
+            J['sol'+sd_]=w(ft2)-.085*k*J['u'+sd_]
         hy,hp_,hr=q.get('head',(0,0,0));J['Rh']=H@roll@Rz(-hy)@Rx(hp_)@Ry(hr);return J
     # ---- drawing
     def draw(s,p,C,q,f,pos,heading,only=None):
@@ -208,8 +248,8 @@ class Toon(Corps):
         fw=M[2,:3].astype(float);rt=nz(np.cross(fw,(0,0,1)));up=np.cross(rt,fw);rv=lambda v:(float(v@rt),float(v@up),float(-(v@fw)))
         F_=J['H']@J['U']@V(0,1,0);b,_,a=rv(nz(F_));yaw=math.atan2(b,a);back=math.cos(yaw)<-.30;s.yaw=yaw
         HR=J['kh']*S*d0/max(dep(J['head']),.05);hc=P(J['head']);s.ecran=(float(hc[0]),float(hc[1]),float(HR));rx=lambda az,el:J['Rh']@V(math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el));ch,hp=P(J['ch']),P(J['hip']);ax=nz(hp-ch);nn=np.array([-ax[1],ax[0]]);nn=nn if nn[0]>0 else -nn
-        s.HR,s.hcx=HR,hc;hby,_,hba=rv(J['Rh']@V(0,1,0));hyaw=math.atan2(hby,hba);h_=abs(hyaw);tg=h_ if h_<.46 else .46+.10*(h_-.46) if h_<2.0 else np.interp(h_,[2.0,2.6,3.2],[.614,2.5,3.2]);dl=(tg-h_)*(1 if hyaw>0 else -1);J['Rh']=Rz(dl)@J['Rh'];hyaw+=dl;hback=math.cos(hyaw)<-.25
-        T=dict(P=P,S=S,Sk=Sk,ch=ch,hp=hp,ax=ax,nn=nn,yaw=yaw,back=back,HR=HR,hc=hc,rv=rv,rx=rx,hyaw=hyaw,hback=hback,J=J,f=f,q=q)
+        s.HR,s.hcx=HR,hc;hby,_,hba=rv(J['Rh']@V(0,1,0));hyaw=math.atan2(hby,hba);h_=abs(hyaw);tg=np.interp(h_,[0.,.48,1.15,1.40,math.pi/2,2.10,2.6,math.pi],[0.,.48,.70,.76,1.24,1.66,2.5,math.pi]);dl=(tg-h_)*(1 if hyaw>0 else -1);J['Rh']=Rz(dl)@J['Rh'];hyaw+=dl;hback=math.cos(hyaw)<-.25
+        T=dict(P=P,S=S,Sk=Sk,scale=lambda v:k*C['F']/max(dep(v),.05),ch=ch,hp=hp,ax=ax,nn=nn,yaw=yaw,back=back,HR=HR,hc=hc,rv=rv,rx=rx,hyaw=hyaw,hback=hback,J=J,f=f,q=q)
         if not only:s.hair_back(p,T)
         arms=[]
         for sd in 'LR':
@@ -222,6 +262,10 @@ class Toon(Corps):
             return T
         for lay,_,sd in sorted(arms,key=lambda a:a[1]):
             if lay=='back':T['devant']=False;s.arm(p,T,sd);T['devant']=True
+        # Le cou va de sous la mâchoire à l'intérieur du col.
+        if np.linalg.norm(ch-hc)>.77*HR:
+            couleur=s.inn if s.cou=='roule' else s.sk
+            p.limb([hc+.66*(ch-hc),ch+ax*.058*Sk],.128*Sk,couleur,line=.82)
         if back is False:s.collar_back(p,T)
         for sd in sorted('LR',key=lambda z:-dep(J['l'+z][1])):s.leg(p,T,sd)
         if s.bottom not in('jupe','soiree') and s.top!='pagne':s.bassin(p,T)
@@ -285,6 +329,17 @@ class Toon(Corps):
                     for v in(.665,.80):q=ctr(v)+nn*.014*Sk;p.ell(*q,.0145*Sk,.0145*Sk,(.90,.68,.22),.55);p.ell(q[0]-.004*Sk,q[1]-.005*Sk,.005*Sk,.005*Sk,(1,.96,.80),0)
                     q=V_(.36,.150);p.poly([q-nn*.034*Sk,q-nn*.020*Sk-ax*.036*Sk,q-ax*.018*Sk,q+nn*.018*Sk-ax*.040*Sk,q+nn*.034*Sk],s.tr if s.cou!='roule' else (.98,.96,.92),.5);p.line([q-nn*.040*Sk,q+nn*.040*Sk],L*.6,None,1.,False)          # pochette
                     [p.line([V_(.80,sg*.10),V_(.79,sg*.165)],L*.7,None,.9,False) for sg in(-1,1)]
+                if K=='pyjama':
+                    # Passepoil en satin et boutons nacrés.
+                    p.line([ctr(.005),ctr(.46),ctr(1.04)],.013*Sk,s.tr)
+                    for v in (.24,.48,.72):
+                        q=ctr(v,.023)
+                        p.ell(*q,.012*Sk,.012*Sk,s.tr,.45)
+                    q=t+(b-t)*.91
+                    p.line([q-wb*nn,q+ax*.015*Sk,q+wb*nn],.012*Sk,s.tr)
+                    for side in (-1,1):
+                        p.line([ctr(.18,.116*side),ctr(.38,.108*side),ctr(.72,.12*side)],
+                               .022*Sk,lt(col,.7),.55)
                 if K in('veste','manteau'):
                     w=(.062 if K!='costume' else .045)*Sk;c.move_to(*(ctr(0)-nn*w*1.5));c.line_to(*(ctr(1.1)-nn*w));c.line_to(*(ctr(1.1)+nn*w));c.line_to(*(ctr(0)+nn*w*1.5));c.close_path() if K!='costume' else None
                     c.set_source_rgb(*s.inn);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.8);c.stroke()
@@ -321,11 +376,21 @@ class Toon(Corps):
                 sh=math.sin(T['yaw']);w=.225*Sk*(.75+.25*abs(math.cos(T['yaw'])));m=t-nn*sh*.09*Sk;pts=[m-nn*w*.80+ax*.10*Sk,m-nn*w*1.04+ax*.02*Sk,m-nn*w*.92-ax*.085*Sk,m-nn*w*.4-ax*.13*Sk,m+nn*w*.4-ax*.13*Sk,m+nn*w*.92-ax*.085*Sk,m+nn*w*1.04+ax*.02*Sk,m+nn*w*.80+ax*.10*Sk]
             p.poly(pts,col,1.,smooth=True,shade=lambda c:(c.set_source_rgba(*dk(col,.45),.30),c.paint()) if not T['back'] else None)
             if T['back']:p.line([t-nn*.11*Sk+ax*.02*Sk,t+ax*.10*Sk,t+nn*.11*Sk+ax*.02*Sk],p.lw*.6,None,.8)
-        if 'sac' in s.acc and T['back']:s.bag(p,T)
-        if 'sac' in s.acc and not T['back']:
-            sh=math.sin(T['yaw']);m=t-nn*sh*.20*Sk+ax*.20*Sk;w=.16*Sk*(1-.45*abs(sh));p.poly([m-nn*w-ax*.14*Sk,m+nn*w-ax*.14*Sk,m+nn*w*1.12+ax*.22*Sk,m-nn*w*1.12+ax*.22*Sk],hx('#7a4bd0'),1.,smooth=False)
+        if 'sac' in s.acc:s.bag(p,T)
     def bag(s,p,T):
-        Sk,ax,nn=T['Sk'],T['ax'],T['nn'];m=s.tor(T)['t']+ax*.24*Sk;w=.165*Sk;col=hx('#7a4bd0');p.poly([m-nn*w*.8-ax*.19*Sk,m+nn*w*.8-ax*.19*Sk,m+nn*w-ax*.10*Sk,m+nn*w*1.06+ax*.20*Sk,m-nn*w*1.06+ax*.20*Sk,m-nn*w-ax*.10*Sk],col,1.);p.poly([m-nn*w*.7+ax*.04*Sk,m+nn*w*.7+ax*.04*Sk,m+nn*w*.7+ax*.16*Sk,m-nn*w*.7+ax*.16*Sk],lt(col,.2),.8)
+        Sk,ax,nn,y=T['Sk'],T['ax'],T['nn'],T['yaw']
+        # Le volume reste au dos quand le personnage passe du profil au trois quarts.
+        m=s.tor(T)['t']+ax*.24*Sk-nn*math.sin(y)*.194*Sk
+        w=Sk*math.hypot(.165*math.cos(y),.086*math.sin(y))
+        col=hx(s.sac_col)
+        def B(a,b):return m+nn*w*a+ax*Sk*b
+        p.poly([B(-.79,-.19),B(.79,-.19),B(1.,-.10),B(1.06,.20),
+                B(-1.06,.20),B(-1.,-.10)],col,1.,smooth=True)
+        p.line([B(-.84,-.09),B(0,-.115),B(.84,-.09)],.014*Sk,lt(col,.65))
+        if T['back']:
+            p.poly([B(-.73,.04),B(.73,.04),B(.73,.16),B(-.73,.16)],lt(col,.22),.75)
+            p.line([B(-.67,.073),B(.67,.073)],.009*Sk,dk(col,.45))
+            p.ell(*B(.46,.09),.012*Sk,.018*Sk,hx('#ffd05f'),.45)
     def collar_front(s,p,T):
         c=p.c;Sk,ax,nn,y=T['Sk'],T['ax'],T['nn'],T['yaw'];sh=math.sin(y);cs=max(.15,math.cos(y));t=s.tor(T)['t'];m=t+nn*sh*.055*Sk;col=s.col
         if s.top=='hoodie':
@@ -338,6 +403,13 @@ class Toon(Corps):
                     p.line(pts,.030*Sk+p.lw*.4,p.ink);p.line(pts,max(.030*Sk-p.lw*.7,1),s.tr);e=pts[-1];d=nz(pts[-1]-pts[-2]);p.line([e,e+d*.028*Sk],.036*Sk+p.lw*.4,p.ink,1,False);p.line([e,e+d*.028*Sk],max(.036*Sk-p.lw*.7,1),lt(s.tr,.45),1,False)
         elif s.top in('blazer','costume') and s.cou=='roule':          # col roule
             w=.098*Sk*(.62+.38*cs);p.poly([m-nn*w-ax*.07*Sk,m+nn*w-ax*.07*Sk,m+nn*w*.98+ax*.030*Sk,m+ax*.046*Sk,m-nn*w*.98+ax*.030*Sk],s.inn,.8);p.line([m-nn*w*.95+ax*.004*Sk,m+ax*.018*Sk,m+nn*w*.95+ax*.004*Sk],p.lw*.5,lt(s.inn,.35),.8)
+        elif s.top=='pyjama':
+            for sg in (-1,1):
+                width=nn*sg*(.45+.55*cs)*Sk
+                points=[m-ax*.03*Sk,m+width*.103-ax*.016*Sk,
+                        m+width*.116+ax*.052*Sk,m+ax*.123*Sk]
+                p.poly(points,lt(s.col,.18),.62)
+                p.line(points[1:],.015*Sk,s.tr,1,False)
         elif s.top in('chemise','costume','blazer','ecole','veste','manteau'):
             cc=s.inn if s.top in('costume','blazer','veste','manteau') else lt(s.col,.35) if s.top=='chemise' else (1,1,1)
             for sg in(-1,1):a=m+nn*sg*.012*Sk;p.poly([a-ax*.02*Sk,a+nn*sg*.115*Sk*(.4+.6*cs)-ax*.02*Sk,a+nn*sg*.090*Sk*(.4+.6*cs)+ax*.052*Sk,a+ax*.030*Sk+nn*sg*.012*Sk],cc,.8)
@@ -354,7 +426,17 @@ class Toon(Corps):
             e=m+ax*.21*Sk;p.line([m-nn*.07*Sk,e],.016*Sk,hx('#d6433b'),1,False);p.line([m+nn*.07*Sk,e],.016*Sk,hx('#d6433b'),1,False)
             if 'medal' in s.acc:p.ell(*(e+ax*.02*Sk),.034*Sk,.034*Sk,hx('#ffcf3a'),.8)
             else:p.poly([e-nn*.036*Sk,e+nn*.036*Sk,e+nn*.036*Sk+ax*.085*Sk,e-nn*.036*Sk+ax*.085*Sk],(1,1,1),.7)
-        if 'sac' in s.acc:[p.line([m+nn*sg*.13*Sk-ax*.02*Sk,m+nn*sg*.145*Sk+ax*.12*Sk,m+nn*sg*.17*Sk+ax*.22*Sk],.036*Sk,hx('#7a4bd0')) for sg in(-1,1)]
+        if 'sac' in s.acc:
+            J,P=T['J'],T['P']
+            for sd in 'LR':
+                # Cacher la bretelle opposée quand le torse passe de profil.
+                if T['rv'](J['a'+sd][0]-J['ch'])[2] < -.125*s.size*s.wide:continue
+                q=P(J['sac'+sd])
+                a=P(J['a'+sd][0])
+                end=q+(a-q)*.80+ax*.205*Sk
+                p.limb([a-ax*.056*Sk,q,end],.043*Sk,hx(s.sac_col),sm=True,line=.78)
+                b=q*.45+end*.55
+                p.line([b-nn*.017*Sk,b+nn*.017*Sk],.012*Sk,hx('#ffd05f'))
     # ---- head
     def head_(s,p,T):
         c=p.c;R,(x,y)=T['HR'],T['hc'];f=T['f'];rx,rv=T['rx'],T['rv'];L=p.lw;sq=f.get('stretch',0.);c.save();c.translate(x,y);c.scale(1+sq*.5 if sq<0 else 1-sq*.35,1+sq);roll=0.
@@ -366,13 +448,14 @@ class Toon(Corps):
         c.save();c.arc(0,0,R-L*.35,0,7);c.clip()
         def at(az,el,fn,flat=.55):
             v=rx(az,el);r,u,d=rv(v)
-            if d<.06:return False
+            if d<.06 or (abs(T['hyaw'])>.92 and abs(az)>.30 and d<.22):return False
             e=1e-2;r2,u2,_=rv(rx(az+e,el));dx,dy=(r2-r)/e/max(.2,math.cos(el)),-(u2-u)/e/max(.2,math.cos(el));w=max(math.hypot(dx,dy),1e-3);an=math.atan2(dy,dx) if w>.12 else 0.;w=max(.30,w**flat);r3,u3,_=rv(rx(az,el+e));h=max(.5,math.hypot((r3-r)/e,(u3-u)/e)**.5);c.save();c.translate(r*R,-u*R);c.rotate(an if abs(an)<1.2 else 0);c.scale(w,h);c.set_line_cap(cairo.LINE_CAP_ROUND);fn();c.restore();return True
         ex,ey=.40,-.02;f={**MOOD['normal'],**f};lk=f.get('look',(0,0));kinds=f['eyes'];kinds=(kinds,kinds) if isinstance(kinds,str) else kinds;bl=f.get('blink',0.);mz=-.50 if f['mouth'] in('open','shout') else -.47
         if s.barbe:s.beard_(p,T,at,R)
         for i,sg in enumerate((-1,1)):
             if f.get('blush',.45):at(sg*(ex+.20),ey-.28,lambda:(c.save(),c.scale(1.5,1),c.arc(0,0,R*.085,0,7),c.restore(),c.set_source_rgba(1,.42,.52,.42*float(f.get('blush',.45))),c.fill()))
             if f.get('bags'):at(sg*ex,ey-.25,lambda:(c.set_source_rgba(.45,.35,.70,.8),c.set_line_width(R*.022),c.move_to(-.12*R,-.02*R),c.curve_to(-.05*R,.045*R,.05*R,.045*R,.12*R,-.02*R),c.stroke()))
+            if s.solaires:continue
             if glasses_white(s,kinds[i]):at(sg*ex,ey,lambda:(c.save(),c.scale(.21*R,.225*R),c.arc(0,0,1,0,7),c.restore(),c.set_source_rgba(1,1,1,.95),c.fill()))
             at(sg*ex,ey,lambda:draw_eye(p,kinds[i],-sg,R*f.get('eye',1.)*1.10,lk,s.lash,bl,f.get('pupil',1.)))
         for i,sg in enumerate((-1,1)):
@@ -382,7 +465,18 @@ class Toon(Corps):
             at(sg*(ex+.01),ey+.34+bh,brow)
         if s.lunettes:
             gc=hx(s.lunettes)
-            for sg in(-1,1):at(sg*ex,ey,lambda:(c.save(),c.scale(.235*R,.245*R),c.arc(0,0,1,0,7),c.restore(),c.set_source_rgb(*p.ink),c.set_line_width(R*.085),c.stroke_preserve(),c.set_source_rgb(*gc),c.set_line_width(R*.048),c.stroke()),.8)
+            def lens():
+                if not s.solaires:
+                    c.save();c.scale(.235*R,.245*R);c.arc(0,0,1,0,7);c.restore()
+                    c.set_source_rgb(*p.ink);c.set_line_width(R*.085);c.stroke_preserve()
+                    c.set_source_rgb(*gc);c.set_line_width(R*.048);c.stroke()
+                    return
+                pts=[(-.26,-.16),(.26,-.16),(.22,.14),(.11,.20),(-.11,.20),(-.22,.14)]
+                def gloss(c):
+                    p.line([(-.22*R,.1*R),(.02*R,-.20*R)],.07*R,hx('#81ccff'),.5)
+                    p.line([(-.07*R,.09*R),(.11*R,-.15*R)],.026*R,(1,1,1),.8)
+                p.poly([(x*R,y*R) for x,y in pts],gc,1.,smooth=True,deco=gloss)
+            for sg in(-1,1):at(sg*ex,ey,lens,.8)
             q=[rv(rx(a,ey+.04)) for a in(-.15,0,.15)];c.move_to(q[0][0]*R,-q[0][1]*R);c.curve_to(q[1][0]*R,-q[1][1]*R-.03*R,q[1][0]*R,-q[1][1]*R-.03*R,q[2][0]*R,-q[2][1]*R)
             if q[1][2]>0:
                 for w,co in((.075,p.ink),(.038,gc)):c.set_line_width(w*R);c.set_source_rgb(*co);c.stroke_preserve()
@@ -390,7 +484,7 @@ class Toon(Corps):
             for sg in(-1,1):
                 q=[rv(rx(sg*a,ey+.03)) for a in(.66,.95,1.35)]
                 if q[1][2]>0:c.move_to(q[0][0]*R,-q[0][1]*R);[c.line_to(v[0]*R,-v[1]*R) for v in q[1:]];c.set_line_width(.055*R);c.set_source_rgb(*p.ink);c.stroke()
-        if s.hair!='meche' and not hasattr(s,'espece'):at(.02,-.25,lambda:(c.set_source_rgba(*dk(sk,.65),.85),c.set_line_width(R*.026),c.move_to(-.02*R,-.055*R),c.curve_to(.035*R,-.01*R,.05*R,.03*R,-.025*R,.035*R),c.stroke()))
+        if s.hair not in ('meche','couettes') and not hasattr(s,'espece'):at(.02,-.25,lambda:(c.set_source_rgba(*dk(sk,.65),.85),c.set_line_width(R*.026),c.move_to(-.02*R,-.055*R),c.curve_to(.035*R,-.01*R,.05*R,.03*R,-.025*R,.035*R),c.stroke()))
         if s.moustache:
             mc=hx(s.moustache_col) if s.moustache_col else s.hc
             def m():
@@ -399,14 +493,17 @@ class Toon(Corps):
                 c.curve_to(w*.7*R,h*.9*R,w*.35*R,h*.9*R,0,h*.35*R);c.curve_to(-w*.35*R,h*.9*R,-w*.7*R,h*.9*R,-w*R,h*(1.7 if s.moustache=='grande' else 1.)*R);c.curve_to(-w*.9*R,-h*.3*R,-w*.5*R,-h*1.5*R,0,-h*.7*R);c.close_path();c.set_source_rgb(*mc);c.fill_preserve();c.set_source_rgb(*p.ink);c.set_line_width(L*.8);c.stroke()
             at(0,mz+.175,m)
         if hasattr(s,'espece'):s.museau(p,at,R,f);mz=-.52
-        at(f.get('mx',0.),mz,lambda:draw_mouth(p,f['mouth'],R,f.get('k',1.)))
+        profil=T['hyaw']
+        recul=math.copysign(min(.37,max(0.,abs(profil)-.86)*.82),profil)
+        at(f.get('mx',0.)+recul,mz,lambda:draw_mouth(p,f['mouth'],R,f.get('k',1.)))
         if s.age=='vieux':[at(sg*.62,-.38,lambda:(c.set_source_rgba(.45,.35,.68,.7),c.set_line_width(R*.02),c.move_to(-.03*R*sg,-.08*R),c.curve_to(.02*R*sg,-.02*R,.02*R*sg,.03*R,-.02*R*sg,.09*R),c.stroke())) for sg in(-1,1)]
         if f.get('veine'):at(.62,.52,lambda:(c.set_source_rgb(.86,.12,.22),c.set_line_width(R*.035),[(c.move_to(math.cos(a)*.03*R,math.sin(a)*.03*R),c.line_to(math.cos(a+.35)*.13*R,math.sin(a+.35)*.13*R)) for a in(0,1.57,3.14,4.71)],c.stroke()))
         c.restore();c.restore();s.hair_front(p,T)
+        if s.hair=='couettes':s.couettes(p,T,True)
         c.save();c.translate(x,y)
         if s.hair=='meche':       # the hero's own mark: one curl on top
             r,u,d=rv(rx(.10,1.42));q=T['q'].get('string',0.)*.10;bx,by=r*R,-u*R;pts=[(bx,by+.02*R),(bx+(.03+q)*R,by-.13*R),(bx+(.16+q*1.5)*R,by-.19*R),(bx+(.215+q*1.6)*R,by-.10*R),(bx+(.15+q*1.4)*R,by-.055*R)]
-            if not s.chapeau:p.line(pts,R*.085);p.line(pts,R*.085-L*1.1,s.hc)
+            if not s.chapeau:p.line(pts,R*.085);p.line(pts,max(.016*R,R*.085-L*1.1),s.hc)
         if f.get('sweat'):
             k=f['sweat'];r,u,d=rv(rx(.72,.38-.25*(k%1.)))
             for ox,oy,z in((0,0,1.),(-1.45,.12,.7)):
@@ -432,7 +529,7 @@ class Toon(Corps):
         R,rv,rx=T['HR'],T['rv'],T['rx'];q=[]
         for a in np.linspace(-math.pi,math.pi,97):r,u,d=rv(rx(a,el(a)));q.append((r*R,-u*R,d,a))
         q=[v for v in q if v[2]>-.03];q.sort(key=lambda v:v[0]);return q
-    HL=dict(court=(.60,.34,.10,-.38),bol=(.42,.34,-.12,-.42),side=(.62,.38,-.02,-.45),herisse=(.62,.42,.02,-.40),frise=(.52,.34,-.05,-.45),bob=(.55,.40,-.30,-.80),long=(.60,.44,-.20,-.85),chignon=(.62,.42,.02,-.50),queue=(.62,.42,.02,-.50),tresses=(.60,.40,-.05,-.55),afro=(.44,.28,-.20,-.60),fade=(.62,.50,.20,-.20),chauve=(1.4,1.2,-.05,-.42))
+    HL=dict(court=(.60,.34,.10,-.38),bol=(.42,.34,-.12,-.42),side=(.62,.38,-.02,-.45),herisse=(.62,.42,.02,-.40),frise=(.52,.34,-.05,-.45),bob=(.55,.40,-.30,-.80),long=(.60,.44,-.20,-.85),chignon=(.62,.42,.02,-.50),queue=(.62,.42,.02,-.50),couettes=(.71,.48,.03,-.55),tresses=(.60,.40,-.05,-.55),afro=(.44,.28,-.20,-.60),fade=(.62,.50,.20,-.20),chauve=(1.4,1.2,-.05,-.42))
     def hair_front(s,p,T):
         h=s.hair;c=p.c;R,(x,y)=T['HR'],T['hc'];L=p.lw;hc=s.hc
         if h in('meche',None):
@@ -481,10 +578,31 @@ class Toon(Corps):
                 X,Y=x+r*R*1.03,y-u*R*1.03
                 if 'fleurs' in s.acc:[p.ell(X+math.cos(a)*.085*R,Y+math.sin(a)*.085*R,.075*R,.075*R,(1.,.55,.70),.6) for a in np.arange(5)*1.257];p.ell(X,Y,.055*R,.055*R,(1.,.85,.25),.6)
                 else:[p.poly([(X,Y),(X+sg*.24*R,Y-.13*R),(X+sg*.24*R,Y+.13*R)],hx('#ff4f7b'),.8) for sg in(-1,1)];p.ell(X,Y,.06*R,.06*R,hx('#ff4f7b'),.7)
+    def couettes(s,p,T,devant):
+        """Deux attaches fixes dans le repère de la tête. Seules les pointes se balancent."""
+        R,centre=T['HR'],T['hc']
+        bal=max(-1.,min(1.,T['q'].get('string',0.)))*.15
+        for sg in (-1,1):
+            r,u,d=T['rv'](T['rx'](sg*1.96,.43))
+            if devant != (d>.10):continue
+            base=centre+V(r,-u)*R*1.13
+            # La couette suit la rotation de la tête et retombe avec la pesanteur.
+            direction=math.tanh(3*r)
+            def point(a,b):
+                return base+V(a*direction+bal*max(0,b)**2,b)*R
+            co=s.hc if devant else dk(s.hc,.11)
+            p.poly([point(-.09,-.04),point(.17,-.14),point(.42,.05),point(.47,.48),
+                    point(.58,.84),point(.32,.75),point(.15,.56),point(.08,.20)],
+                   co,.92,smooth=True)
+            p.line([point(.14,.06),point(.27,.20),point(.33,.49)],.044*R,lt(co,.55),.67)
+            p.line([point(.20,.30),point(.24,.5),point(.38,.68)],.023*R,dk(co,.58),.85)
+            p.ell(*base,.108*R,.164*R,hx(s.attaches_col),.75,-direction*.41)
+            p.ell(*(base-V(.03,.06)*R),.038*R,.046*R,(1,1,1),0,al=.78)
     def hair_back(s,p,T):
         h=s.hair;R,(x,y)=T['HR'],T['hc'];hc=s.hc;b=T['hback'];sh=math.sin(T['hyaw']);sw=T['q'].get('string',0.)*.18*R
         def lobe(w,bot,sm=True):pts=[(x-w*R,y-R*.2),(x-w*1.06*R,y+R*.45),(x-w*.98*R+sw,y+bot*R),(x+sw,y+(bot+.07)*R),(x+w*.98*R+sw,y+bot*R),(x+w*1.06*R,y+R*.45),(x+w*R,y-R*.2),(x,y-R*.8)];p.poly(pts,dk(hc,.12),1.,smooth=True,deco=lambda c:([(c.move_to(x+w*R*i/4,y),c.curve_to(x+w*R*i/4,y+.5*R,x+w*R*i/3.8+sw*.6,y+bot*.7*R,x+w*R*i/3.8+sw,y+bot*1.0*R)) for i in range(-3,4)],c.set_source_rgba(*dk(hc,.6),.6),c.set_line_width(R*.018),c.stroke()))
-        if h=='bob':lobe(1.03,.88)
+        if h=='couettes':s.couettes(p,T,False)
+        elif h=='bob':lobe(1.03,.88)
         elif h=='long':lobe(1.0,1.95)
         elif h=='afro':p.poly([(x+math.cos(a)*R*(1.40+.07*abs(math.sin(a*4))),y-R*.12+math.sin(a)*R*(1.30+.07*abs(math.sin(a*4)))) for a in np.linspace(0,2*math.pi,48,endpoint=False)],dk(hc,.15),1.,smooth=True)
         elif h in('chignon','queue','tresses'):

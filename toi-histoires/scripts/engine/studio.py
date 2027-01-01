@@ -1,5 +1,6 @@
 """The film: places, people, camera, light, shadows and the final picture. A story file makes a class from Film."""
-import math,os,importlib,json,numpy as np,cv2,cairo
+import math,os,importlib,json,numpy as np,cv2
+from .dessin import cairo
 from .render import Stage,cam,project,skydome,Atlas
 from .toon import *
 from .moves import *
@@ -77,7 +78,23 @@ class Film(GrosPlans):
             if a[1].get('air'):continue
             t=s.T[a[0]];p=np.r_[a[3],[0]*(3-len(a[3]))].astype(float);R=Rz(a[4]);hp=a[1].get('hip',(0,0,0));z=project(C,p)[2]
             if z<.3:continue
-            for r,al in((.30,.30),(.20,.34)):
+            if not hasattr(t,'espece'):
+                j=t.bones(a[1],p,a[4])
+                for sd in 'LR':
+                    bas=j['sol'+sd]
+                    al=.54*max(0.,1.-(bas[2]-p[2])/(.12*t.size))
+                    if al<=0:continue
+                    avant=j['t'+sd]
+                    cote=np.cross(avant,j['u'+sd])
+                    c.new_path()
+                    for i in range(25):
+                        v=bas+t.size*((.058+.162*math.cos(i*math.pi/12))*avant+
+                                      .081*math.sin(i*math.pi/12)*cote)
+                        x,y,zz=project(C,(*v[:2],p[2]+.002))
+                        if zz>.1:(c.line_to if i else c.move_to)(x/4,y/4)
+                    c.set_source_rgba(0,0,0,al)
+                    c.fill()
+            for r,al in((.30,.19),(.20,.14)):
                 for i in range(25):q=p+R@np.array([math.cos(i*.2618)*r*1.15*t.size+hp[0],math.sin(i*.2618)*r*.85*t.size+hp[1]*.5+.02,.004]);x,y,zz=project(C,q);(c.line_to if i else c.move_to)(x/4,y/4) if zz>.1 else None
                 c.set_source_rgba(0,0,0,al);c.fill()
         sf.flush();m=np.ndarray((h,sf.get_stride()),np.uint8,sf.get_data())[:,:w].astype('f4')/255;ok=np.zeros((h,w),'f4');yy,xx=np.mgrid[0:h,0:w].astype('f4');dd=cv2.resize(dep,(w,h),interpolation=cv2.INTER_AREA)

@@ -1,7 +1,7 @@
 """Body language. Each function returns a pose for Toon.draw; mix with blend(a,b,k) or change parts with {**pose,'lean':.2}.
 Hands: p = own right, forward, up from the ground (metres, person of size 1), or from='chest'/'head' to measure from there."""
 import math,numpy as np
-from .toon import V
+from .toon import V, face as _face
 S=math.sin;C=math.cos
 def E3(x):x=min(max(x,0.),1.);return x*x*(3-2*x)
 def out(x,p=3):return 1-(1-min(max(x,0.),1.))**p
@@ -28,6 +28,17 @@ def blend(a,b,k):
             x,y=x or {},y or {};d=dict(y if k>.5 else x)
             if q[0]=='h' and x.get('from')==y.get('from') and 'world' not in x and 'world' not in y:d['p']=tuple(V(*(x.get('p') or RH[q[1]]))*(1-k)+V(*(y.get('p') or RH[q[1]]))*k) if not (x.get('from') and not(x.get('p') and y.get('p'))) else d.get('p')
             if q[0]=='f':d['p']=tuple(V(*x.get('p',FT[q[1]]))*(1-k)+V(*y.get('p',FT[q[1]]))*k)
+            if q[0]=='f':
+                for cle,defaut in [('pitch',0.),('toe',.42 if q=='fR' else -.42)]:
+                    d[cle]=(1-k)*x.get(cle,defaut)+k*y.get(cle,defaut)
+            else:
+                for cle in ('dir','pole','world'):
+                    if cle in x and cle in y:
+                        d[cle]=tuple((1-k)*V(*x[cle])+k*V(*y[cle]))
+                if 'epaule' in x or 'epaule' in y:
+                    d['epaule']=tuple((1-k)*V(*x.get('epaule',(0,0,0)))+k*V(*y.get('epaule',(0,0,0))))
+                if 'big' in x or 'big' in y:
+                    d['big']=(1-k)*x.get('big',1.12)+k*y.get('big',1.12)
             o[q]=d
         elif isinstance(x,(int,float)) and y is None:o[q]=x*(1-k)
         elif isinstance(y,(int,float)) and x is None:o[q]=y*k
@@ -48,14 +59,52 @@ def gestes(t,etapes,d=.30):
         if t<t0:q={**q,'squash':q.get('squash',1.)-.018*S((t-t0+.10)/.10*math.pi)};break       # petite preparation
         k=(t-t0)/d;q=blend(q,val(p),back(k,1.2) if k<1 else 1)
     return q
+def _locomotion(ph,k,bras,rapide):
+    """Le pied porteur recule localement de la distance parcourue par le corps."""
+    pas=(.64 if rapide else .37)*k
+    appui=.34 if rapide else .56
+    a=math.tau*ph
+    def pied(signe):
+        u=(ph+(.5 if signe>0 else 0))%1.
+        v=max(0.,(u-appui)/(1-appui))
+        y=pas*(appui-2*u+2*E3(v))
+        leve=S(math.pi*v)**2
+        z=(.19 if rapide else .082)*leve*k
+        angle=(.77 if rapide else .39)*leve*C(math.pi*v)*k
+        return dict(p=(signe*(.072 if rapide else .086),y,z),toe=signe*.115,pitch=angle)
+    swing=C(a-.18)
+    poids=S(a-.17)
+    def main(signe):
+        avant=signe*swing
+        if rapide:
+            return dict(p=(signe*.235,.12+.226*avant,.945+.115*avant),hand='fist',
+                        pole=(signe*.35,-1,-.47))
+        return dict(p=(signe*.251-.014*poids,.054+.165*avant*k*bras,
+                       .618+.047*avant**2+.024*avant),pole=(signe*.36,-1,-.30),
+                    dir=(signe*.055,.17+.34*avant*bras,-1))
+    bas=-.032-.052*S(2*a-.43) if rapide else -.032-.017*C(2*a-.68)
+    return dict(hip=(-.023*poids,0,bas),lean=(.24 if rapide else .052)*k,
+                twist=(.20 if rapide else .108)*k*swing,bassin=-.078*k*swing,
+                side=.024*poids,head=(.033*swing,-.012+.01*C(2*a-.58),-.018*poids),
+                fL=pied(-1),fR=pied(1),hL=main(-1),hR=main(1),string=.27*S(2*a-.75))
+
 def marche(ph,k=1.,arm=1.):
-    """walk; ph grows by 1 for every two steps (about 1.0 per second)"""
-    a=ph*2*math.pi;ft=lambda q:dict(p=(0,.20*k*C(q),max(0,.085*k*-S(q))),pitch=.60*k*max(0,-S(q+.9))-.30*k*max(0,C(q))*(S(q)<.3));l,r=ft(a),ft(a+math.pi)
-    l['p'],r['p']=(-.085,*l['p'][1:]),(.085,*r['p'][1:]);sw=.20*k*arm;return dict(hip=(.012*S(a),0,-.020-.022*C(2*a)),lean=.06*k,twist=.13*k*C(a),side=.02*S(a),head=(0,-.02,.05*S(a)),fL=l,fR=r,hL=dict(p=(-.27,-sw*C(a)+.04,.66+.03*abs(C(a)))),hR=dict(p=(.27,sw*C(a)+.04,.66+.03*abs(C(a)))),squash=1+.022*C(2*a),string=S(a))
+    """Un cycle de deux pas. Utiliser trajet pour la position associée."""
+    return _locomotion(ph,k,arm,False)
+
 def course(ph,k=1.):
-    """run"""
-    a=ph*2*math.pi;ft=lambda q:dict(p=(0,.34*k*C(q),max(0,.24*k*(.35-S(q))*(S(q)<.35))),pitch=1.05*max(0,-S(q+.9))-.35*max(0,C(q-.1))**2);l,r=ft(a),ft(a+math.pi);l['p'],r['p']=(-.07,*l['p'][1:]),(.07,*r['p'][1:]);h=lambda sg,q:dict(p=(sg*.20,.16+.24*C(q),.98+.10*C(q)),hand='fist',pole=(sg*.4,-1,-.3))
-    return dict(hip=(0,0,.0+.045*abs(S(a))),lean=.30*k,twist=.28*C(a),head=(0,.16,0),fL=l,fR=r,hL=h(-1,a+math.pi),hR=h(1,a),squash=1+.04*S(2*a),string=1.2*S(2*a))
+    return _locomotion(ph,k,1.,True)
+
+def trajet(personne, phase, origine=(0,0,0), cap=0., *, k=1., rapide=False, bras=1.):
+    """Pose et position, avec phase continue depuis le départ même entre deux plans."""
+    if not all(math.isfinite(v) for v in (phase,cap,k,bras)) or not 0<k<=1.35:
+        raise ValueError("Phase, cap et bras finis, longueur de pas entre 0 (exclu) et 1,35.")
+    o=tuple(origine)
+    if len(o)==2:o+=(0.,)
+    distance=(1.28 if rapide else .74)*k*personne.size*phase
+    position=_coords(o,3,'origine')+V(-S(cap),C(cap),0.)*distance
+    return _locomotion(phase,k,bras,rapide),tuple(position)
+
 def assis(t=0.,z=.32,table=None):
     """sits on something z high, knees forward. mez = height of a table to rest the hands on (then also set 'desk':1)"""
     if table:q=assis(t,z);q.update(desk=1,hL=dict(p=(-.17,.36,table+.04),hand='flat',dir=(.7,.6,0)),hR=dict(p=(.17,.36,table+.04),hand='flat',dir=(-.7,.6,0)));return q
@@ -133,3 +182,110 @@ def mains_jointes(t=0.):
     q=debout(t);q.update(lean=.12,head=(0,-.14,0),hL=dict(p=(-.022,.28,.98),hand='flat',dir=(.12,.1,1),z='top'),hR=dict(p=(.022,.28,.98),hand='flat',dir=(-.12,.1,1),z='top'));return q
 def applaudit(t=0.):
     k=abs(S(t*11));q=debout(t);q.update(hL=dict(p=(-.03-.11*k,.30,.98),hand='flat',dir=(.2,.4,1),z='top'),hR=dict(p=(.03+.11*k,.30,.98),hand='flat',dir=(-.2,.4,1),z='top'));return q
+
+
+def _coords(v, n, nom):
+    x = np.asarray(v, float)
+    if x.shape != (n,) or not np.isfinite(x).all():
+        raise ValueError(f"{nom} attend {n} coordonnées finies.")
+    return x
+
+
+def reaction(t, regard, humeur='surpris', *, debut=0., retard=.16, duree=.30,
+             hesitation=0., pose=None, avant='normal', intensite=1., retour=None):
+    """Jouer une réaction en secondes. Rend (pose, visage), sans état entre les images.
+    Regard à l'écran (+x droite, +y bas). Départ des yeux à debut. Retarder la
+    réponse du visage, puis relâcher le jeu à retour, si précisé."""
+    if (not all(math.isfinite(x) for x in (t, debut, retard, duree, hesitation, intensite))
+            or duree <= 0 or min(retard, hesitation) < 0 or not 0 <= intensite <= 1):
+        raise ValueError("Durée positive, délais positifs ou nuls et intensité entre 0 et 1 requis.")
+    cible = np.clip(_coords(regard, 2, 'regard'), -1., 1.)
+    q = dict(debout(t) if pose is None else pose)
+    a = _face(avant) if isinstance(avant, str) else {**_face(), **avant}
+    b = _face(humeur) if isinstance(humeur, str) else {**_face(), **humeur}
+    u = t - debut
+    attente = retard + hesitation
+    if retour is not None and (not math.isfinite(retour) or retour < debut + attente + duree - 1e-9):
+        raise ValueError("Le retour doit suivre la fin de la réaction.")
+    if u <= 0 or intensite == 0:
+        return q, a
+    # Les pupilles partent seules. La tête suit, puis l'expression et le buste.
+    rel = (t - retour) / duree if retour is not None else 0.
+    if rel >= 1:
+        return q, a
+    v = (u - attente) / duree
+    yeux = E3(u / min(.09, duree * .30)) * (1 - E3(rel / .45))
+    tete = E3((u - min(.095, retard)) / (.78 * duree)) * (1 - E3((rel - .12) / .78))
+    jeu = E3(v) * (1 - E3(rel))
+    corps = E3((v - .28) / .72) * (1 - E3((rel - .25) / .75))
+    doute = (E3((u - retard) / hesitation) * (1 - E3(v)) if hesitation else 0.)
+    x, y = cible
+    recul = b['mouth'] in ('o', 'wavy', 'shout')
+    elan = -.09 if recul else .045
+    # Le lacet local positif tourne à droite du personnage, donc à gauche de l'écran.
+    delta = V(-.33*x*tete, -.20*y*tete + (.04 if recul else -.035)*corps,
+              .08*doute - .045*x*jeu)
+    q['head'] = tuple(V(*q.get('head', (0,0,0))) + intensite * delta)
+    q['lean'] = q.get('lean', 0.) + elan * corps * intensite
+    q['twist'] = q.get('twist', 0.) + .09*x*corps*intensite
+    f = dict(b if jeu >= .5 else a)
+    depart = V(*a.get('look', (0,0)))
+    f['look'] = tuple(depart + (cible * (1 - .35*tete) - depart) * yeux)
+    # Formes dessinées par paliers, hauteurs et inclinaisons continues.
+    for cle in ('brow', 'brow2'):
+        ra, rb = V(*a.get(cle, a['brow'])), V(*b.get(cle, b['brow']))
+        hausse = V(.095, -.16) * doute if cle == 'brow2' else V(0,0)
+        f[cle] = tuple(ra + ((rb - ra)*jeu + hausse)*intensite)
+    for cle, base in (('blush',.45), ('eye',1.), ('pupil',1.), ('k',1.), ('rouge',0.),
+                      ('stretch',0.), ('blink',0.)):
+        if cle in a or cle in b:
+            f[cle] = a.get(cle, base)*(1-jeu) + b.get(cle, base)*jeu
+    return q, f
+
+
+def _bras(personne, pose, pos, cap, cote):
+    if cote not in ('R', 'L'):
+        raise ValueError("Choisir la main 'R' ou 'L'.")
+    j = personne.bones(pose, pos, cap)
+    return j, j['a' + cote]
+
+
+def ancre(personne, pose, pos, cap, cote, decal=(0,0,0), *, manche=0.):
+    """Position 3D réelle du poignet, ou d'un point de manche vers le coude (0 à 1).
+    Le décalage suit les axes locaux et la taille de la personne."""
+    if not 0 <= manche <= 1:
+        raise ValueError("La fraction de manche doit être comprise entre 0 et 1.")
+    j, (_, coude, poignet) = _bras(personne, pose, pos, cap, cote)
+    return poignet + manche * (coude - poignet) + j['k'] * (j['H'] @ _coords(decal, 3, 'decal'))
+
+
+def contact(personne, pose, pos, cap, cote, cible, k, main='hold', arc=.04, *, strict=True):
+    """Amener le poignet à cible (XYZ du décor), puis maintenir la prise.
+    k progresse de 0 à 1, arc est en mètres. Appliquer après les gestes du corps."""
+    but = _coords(cible, 3, 'cible')
+    if not math.isfinite(k) or not math.isfinite(arc):
+        raise ValueError("La progression et la hauteur de l’arc doivent être finies.")
+    j, (_, _, depart) = _bras(personne, pose, pos, cap, cote)
+    if k <= 0:
+        return dict(pose)
+    u = E3(k)
+    point = depart + u*(but - depart) + V(0,0, 4*arc*u*(1-u))
+    # Inverser la transformation complète de Toon.bones, y compris pivot et squash.
+    origine = j['w']((0,0,0))
+    local = j['H'].T @ (point - origine) / j['k']
+    sq = pose.get('squash', 1.)
+    local *= V(math.sqrt(sq), math.sqrt(sq), 1./sq)
+    cle = 'h' + cote
+    h = dict(pose.get(cle) or {})
+    h.pop('world', None)
+    h.pop('from', None)
+    h['p'] = tuple(local)
+    if u >= .92 and main is not None:
+        h['hand'] = main
+    q = {**pose, cle:h}
+    if strict:
+        ecart = np.linalg.norm(ancre(personne, q, pos, cap, cote) - point)
+        if ecart > .002:
+            raise ValueError(f"Main {cote} de {personne.name} à {100*ecart:.1f} cm de la prise. "
+                             "Rapprocher les acteurs ou réduire l’arc.")
+    return q

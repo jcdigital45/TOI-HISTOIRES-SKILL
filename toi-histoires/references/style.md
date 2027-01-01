@@ -3,14 +3,15 @@
 **Règle numéro 1 : le luxe partout.** Chaque lieu, chaque tenue, chaque paire de chaussures doit faire riche, neuf et propre. Jamais de saleté, de fissure, de tache, de vêtement usé, de quartier pauvre ni de pièce vide. Une histoire d'école se passe dans une école privée, un repas dans une villa, un match dans un club privé.
 
 ## Personnages
-- **Tête** ronde, environ 37 % de la hauteur. Le héros n'a ni nez ni oreilles ; les autres ont un petit nez et des oreilles. Ombre douce d'un côté, fin reflet de l'autre.
+- **Tête** ronde, environ 37 % de la hauteur. Le frère à la mèche et la sœur aux deux couettes gardent une tête sans nez ni oreilles. Pour les seconds rôles, tenir compte de la coiffure et des accessoires. Ombre douce d'un côté, fin reflet de l'autre.
 - **Contour** presque noir, épais et régulier.
 - **Peau** : blanche par défaut (`skin=None`). En option : `skin='ebene'`, `'brun'`, `'caramel'`, `'miel'`, `'clair'`, ou un code `'#...'`.
 - **Yeux** : ils font le jeu. Grand blanc de l'œil, pupille noire ; paupière plate pour blasé ou malin ; petites pupilles pour le choc.
-- **Un seul signe** dont on se souvient par personnage : une mèche, un pansement, des lunettes rouges. Un, pas cinq. Deux personnages d'un même plan n'ont jamais la même couleur, ni celle du mur derrière eux.
+- **Un seul signe** dont on se souvient par personnage : une mèche, un pansement, des lunettes rouges. Un, pas cinq. Distinguer les silhouettes principales entre elles et du mur derrière elles. Pour les rangs de gardes, répéter les uniformes et isoler le garde important par sa posture.
 - Chacun se reconnaît de loin : **une couleur forte**, une coiffure, un ou deux accessoires.
 - **L'état se voit sur le corps** : sueur, cernes, visage rouge, taille qui change.
-- **Mains** : gants de dessin animé, ronds, d'une seule pièce ; coudes et genoux souples.
+- **Mains à quatre doigts.** Dessiner le pouce opposable et trois doigts arrondis, avec une paume reliée au poignet. Sur une prise, faire passer les doigts autour de l’objet. Garder le poignet dans la manche et placer la montre juste au-dessus de la main.
+- **Tête et appuis.** Laisser le regard entraîner la tête et la nuque entraîner les épaules. Garder le col au contact du cou. La jambe libre fléchit, le bras opposé accompagne le pas et l’ourlet libère les lacets. Garder le talon, la semelle, la languette et la pointe de chaque chaussure solidaires de la cheville.
 - **Corps humain** (`engine/corps.py`) : épaules tombantes fondues dans le buste, taille, bras qui s'affinent au coude et au poignet, cuisse, genou et mollet, plis du tissu, vraies chaussures. Même qualité de face, de trois quarts, de profil et de dos. Ne remets jamais de bras raides le long du corps : garde les poses de `moves.py` ou plie un peu le coude.
 - **Jeu** : la pose tient, le visage change ; gestes courts et clairs ; petite respiration.
 
@@ -18,9 +19,47 @@
 ```python
 def people(s): return distribution(STYLE,'toi','maman','papa')     # STYLE : 'blanc', 'africain', 'varie'
 ```
-Noms : toi, maman, papa, ami, amie, prof, mamie, papi, voisin. Un mot change toute la famille, sans toucher aux plans. Ajoute un personnage : `{**distribution(STYLE,'toi'), 'chef':Toon('chef',top='costume',top_col='#2a3f7a',trim='#dba832',bottom='costume',bottom_col='#2a3f7a',soulier='cuir',shoe='#1b1a24',acc=('montre',))}`. Dans le style blanc, aucun personnage n'a de `skin` ; dans les autres, donne-lui-en un.
+Rôles disponibles avec `distribution` — `toi`, `maman`, `papa`, `ami`, `amie`, `prof`, `mamie`, `papi`, `voisin`, `soeur`, `soeur_1826`, `garde`. Un mot change toute la famille, sans toucher aux plans. Ajoute un personnage : `{**distribution(STYLE,'toi'), 'chef':Toon('chef',top='costume',top_col='#2a3f7a',trim='#dba832',bottom='costume',bottom_col='#2a3f7a',soulier='cuir',shoe='#1b1a24',acc=('montre',))}`. Dans le style blanc, aucun personnage n'a de `skin` ; dans les autres, donne-lui-en un.
 
 Le héros `toi` mesure `.8` (enfant) ; `s.T['toi'].size=1` pour un adulte. Ne change ni sa coiffure ni son blazer orange dans une même série. Ne lui donne jamais une tête blanche sans mèche avec un sweat bleu : c'est le héros de la chaîne TOI.
+
+### La fratrie dans le temps
+
+Réutiliser les deux couettes brunes et leurs attaches roses. Répéter un même cadrage avec un repère fixe, par exemple une poignée de porte à hauteur du regard puis à hauteur de poitrine. Changer de rôle dans les plans concernés pour que le rendu d’un plan isolé reste identique après une correction.
+
+| Rôle | Taille | Silhouette et tenue |
+|---|---|---|
+| `soeur` | 0,56 | Jour 1. Pyjama rose satiné à passepoil blanc, chaussons lapin. |
+| `soeur_1826` | 0,73 | Jour 1826. Blazer violet à boutons dorés, jupe plissée, sac rose. |
+| `garde` | 1,16 | Épaules larges, costume noir, cravate rouge, lunettes opaques. |
+
+Choisir la tenue indépendamment du jour pour garder, par exemple, le même uniforme à cinq ans d’intervalle. Donner un objet distinct à chaque garde si plusieurs apparaissent ensemble.
+
+```python
+from engine.distribution import petite_soeur
+
+def people(s):
+    acteurs = distribution(STYLE, 'toi', 'soeur_1826', 'garde')
+    acteurs['soeur'] = petite_soeur('soeur', style=STYLE, jour=1, tenue='ecole')
+    acteurs['soir'] = petite_soeur('soir', style=STYLE, jour=1826, tenue='pyjama')
+    return acteurs
+```
+
+Utiliser `sac=False` pour retirer le cartable ou `sac=True` pour le garder quelle que soit la tenue. Régler tissu et bretelles ensemble avec `sac_col='#ff399a'`. Pour un autre personnage, choisir `hair='couettes'`, `attaches_col`, `top='pyjama'`, `soulier='lapin'` ou `solaires=True` dans `Toon`. Laisser une marge autour des couettes et des oreilles des chaussons au cadrage.
+
+**Faire vivre le personnage.** Jouer le calme avec `face('patronne')`, la détermination avec `face('brave')`, le retour au calme avec `face('soulage')`. Tenir un temps la bretelle gauche de la main pendant que le bras droit fait barrage. Calculer la prise après la pose et à chaque instant du geste, comme dans `references/jeu.md`.
+
+```python
+perso = s.T['soeur_1826']
+pos, cap = (0, 0), math.pi
+q = debout(t)
+bretelle = perso.bones(q, pos, cap)['sacL']  # ou sacR, uniquement avec le sac
+q = contact(perso, q, pos, cap, 'L', bretelle, (t-.10)/.35)
+```
+
+Vérifier le contact de face et de trois quarts. L’ancre fixe le poignet. Ajuster `dir`, `flip` et la profondeur `z` de la main pour que les doigts recouvrent le tissu sans traverser le menton.
+
+### Autres rôles
 
 **Animaux** (`engine/animaux.py`) : un chien et un chat qui jouent comme des personnes, collier et noeud papillon.
 ```python

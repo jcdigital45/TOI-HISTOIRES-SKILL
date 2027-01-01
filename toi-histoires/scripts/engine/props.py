@@ -1,5 +1,6 @@
 """Loose things that move: smooth 3D shapes without ink lines, and flat ink-line things for the hands."""
-import math,numpy as np,cairo
+import math,numpy as np
+from .dessin import cairo
 from .kit import Kit,Matrix,TEX
 from .toon import hx,dk,lt,INK,nz,Rz,Rx,Ry
 rgb=Kit.rgb
@@ -69,6 +70,18 @@ def objet(kind,col=None,**k):
         def el(x,y,a,b,co,w=.16):c.save();c.translate(x*r,y*r);c.scale(a*r,b*r);c.arc(0,0,1,0,7);c.restore();c.set_source_rgb(*hx(co));c.fill_preserve() if w else c.fill();(c.set_source_rgb(*INK),c.set_line_width(w*r),c.stroke()) if w else None
         def rect(x0,y0,x1,y1,co,w=.16):sh([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],co,w)
         if kind=='telephone':rect(-.7,-1.05,2.9,.95,col or '#33405e');rect(-.35,-.75,2.55,.65,'#7fe0ff',.06)
+        elif kind=='cookie':
+            c.translate(1.16*r,0)
+            el(1.15,0,1.49,1.41,'#ad4d19')
+            el(1.26,-.09,1.38,1.23,col or '#ffc04d',.08)
+            for x,y in ((.46,.13),(.98,-.78),(1.1,.52),(1.48,-.12),(1.98,.30),(2.02,-.63)):
+                el(x,y,.18,.16,'#532044',.04)
+                el(x-.04,y-.04,.06,.04,'#aa543e',0)
+        elif kind=='cuillere':
+            sh([(-1.23,-.22),(2.15,-.10),(2.15,.10),(-1.23,.22)],col or '#ffbd1f',.11)
+            el(2.65,0,.87,.56,col or '#ffca28',.13)
+            el(2.68,0,.61,.36,'#e19308',0)
+            el(2.91,-.15,.29,.093,'#fffbe1',0)
         elif kind=='tasse':rect(.0,-1.2,2.1,1.1,col or '#ff6b35');rect(1.7,-1.3,2.2,1.2,'#ffffff')
         elif kind=='stylo':sh([(-1.2,-.22),(2.9,-.22),(3.6,0),(2.9,.22),(-1.2,.22)],col or '#ffc21a',.12);sh([(2.9,-.22),(3.6,0),(2.9,.22)],'#f6e7c8',.1)
         elif kind=='livre':rect(-.6,-2.,2.9,1.9,col or '#2a9d8f');rect(-.2,-1.5,.15,1.4,'#ffffff',.05)

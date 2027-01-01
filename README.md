@@ -27,6 +27,17 @@ Au lancement, tu choisis : **blancs** (par défaut), **africains** ou **variés*
 
 ![Décors](images/decors.jpg)
 
+## Nouveau : des personnages plus vivants
+
+▶️ [Voir la démo « Pas touche ! » (27 secondes)](images/demo-pas-touche.mp4)
+
+- Une petite sœur et des gardes du corps en plus du héros
+- Mains, chaussures et marche redessinées ; objets qui passent d'une main à l'autre
+- Regards, hésitations et silences qui racontent l'histoire
+- Épisodes longs de 15 à 25 minutes : plan complet et contrôle des raccords entre les parties
+- Aucun texte posé sur la vidéo, sauf si tu le demandes
+- Ton accord est demandé avant de créer une nouvelle image
+
 ## Animaux, gros plans et plusieurs voix
 
 - Un chien et un chat qui jouent comme des personnes : [voir la démo « Le patron »](images/demo-le-patron.mp4)

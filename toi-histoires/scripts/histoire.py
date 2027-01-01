@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """TOI Histoires. Usage : python3 histoire.py COMMANDE [dossier] [options]
  installer             première préparation (contrôles et petits téléchargements)   [--sans-voix]
- nouveau DOSSIER       crée le dossier d'une histoire à partir du modèle
- nettoyer IN OUT       rend une voix rapide : coupe les silences, règle le volume    [--mots N --rythme 200 --vitesse 1]
+ arc SCENARIO.json     vérifie les décisions, les indices et leur retour
+ bilan DOSSIER [...]   vérifie les plans, la fin de voix et les raccords entre parties
+ nouveau DOSSIER       crée un projet [--modele menteur|pas-touche|patron|choc]
+ nettoyer IN OUT       rend une voix rapide : coupe les silences, règle le volume    [--mots N --rythme 200 --vitesse 1 --proteger 2.4:3.2]
  voix DOSSIER          fabrique ou lit la voix, donne le temps de chaque phrase     [--mots : chaque mot]
  textes DOSSIER        un texte par personnage à coller dans un générateur de voix  [--emotions] -> textes/
  suite ANCIEN NOUVEAU  crée la partie suivante d'une longue vidéo : mêmes personnages, mêmes lieux
@@ -18,20 +20,29 @@
  miniature DOSSIER 5.2 ["TEXTE COURT"] [mot en jaune] [gauche|droite]                 -> miniature.jpg (1280x720)"""
 import sys,os,re,time,json,importlib.util,subprocess,math,glob,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
-NEED=dict(numpy='numpy',scipy='scipy',cv2='opencv-python-headless',cairo='pycairo',xatlas='xatlas',onnxruntime='onnxruntime',piper='piper-tts<2',num2words='num2words',imageio_ffmpeg='imageio-ffmpeg')
+NEED=dict(numpy='numpy',scipy='scipy',cv2='opencv-python-headless',xatlas='xatlas',onnxruntime='onnxruntime',piper='piper-tts<2',num2words='num2words',imageio_ffmpeg='imageio-ffmpeg')
 def setup():
     miss=[p for m,p in NEED.items() if importlib.util.find_spec(m) is None]
+    if not any(importlib.util.find_spec(k) for k in ('cairo','cairocffi')):
+        from ctypes.util import find_library
+        miss.append('cairocffi' if find_library('cairo') else 'pycairo')
+    if '--sans-voix' in sys.argv:
+        miss = [p for p in miss if not p.startswith('piper-tts')]
+    if shutil.which('ffmpeg') or shutil.which('ffmpeg.exe'):
+        miss = [p for p in miss if p != 'imageio-ffmpeg']
     if miss:
-        print('Installation de :',', '.join(miss));base=[sys.executable,'-m','pip','install','-q',*miss]
-        for ex in([],['--break-system-packages'],['--user','--break-system-packages']):
-            if subprocess.run(base+ex,capture_output=True,text=True).returncode==0:break
-        else:print('Installation impossible. Paquets à installer :',' '.join(miss));return 1
+        if sys.prefix == sys.base_prefix:
+            print("Dépendances manquantes dans cet environnement.", ', '.join(miss))
+            print("Utiliser un environnement virtuel du projet et y relancer installer.")
+            return 1
+        print("Installation dans l’environnement du projet.", ', '.join(miss))
+        if subprocess.run([sys.executable,'-m','pip','install',*miss]).returncode:
+            return 1
         importlib.invalidate_caches()
     from engine import native
     if not native.compilers():
-        for ex in([],['--break-system-packages'],['--user','--break-system-packages']):
-            if subprocess.run([sys.executable,'-m','pip','install','-q','ziglang',*ex],capture_output=True).returncode==0:break
-        importlib.invalidate_caches()
+        print("Prévoir un compilateur C dans l’environnement du projet (gcc, clang ou ziglang).")
+        return 1
     native.build();from engine import sound;sound.ff();print('Moteur prêt.')
     if '--sans-voix' not in sys.argv:
         from engine import voice
@@ -69,7 +80,7 @@ def dialogue(d,maxi=1900):
     print('\nVoix :',', '.join(sorted({b[0] for b in B})))
 def suite(a,b):
     if os.path.exists(os.path.join(b,'film.py')):print('Ce dossier existe déjà :',b);return 1
-    shutil.copytree(a,b,dirs_exist_ok=True,ignore=lambda r,n:[x for x in n if re.match(r'(voix.*|frames\d+|textes|__pycache__|mix\.wav|stems\.json|.*\.(mp4|mp3|wav|m4a|jpg))$',x)]);f=os.path.join(b,'film.py');s=open(f,encoding='utf8').read();s=re.sub(r"^NOM\s*=.*$",f'NOM={os.path.basename(os.path.abspath(b))!r}',s,count=1,flags=re.M);open(f,'w',encoding='utf8').write(s);print('->',os.path.abspath(f),"\nGarde `people`, STYLE et les lieux. Remplace LINES, MP3, cuts, END, les plans, music et sound.")
+    shutil.copytree(a,b,dirs_exist_ok=True,ignore=lambda r,n:[x for x in n if re.match(r'(voix.*|frames\d+|textes|__pycache__|mix\.wav|stems\.json|.*\.(mp4|mp3|wav|m4a|jpg))$',x)]);f=os.path.join(b,'film.py');s=open(f,encoding='utf8').read();s=re.sub(r"^NOM\s*=[^;\n]*",lambda _: f'NOM={os.path.basename(os.path.abspath(b))!r}',s,count=1,flags=re.M);open(f,'w',encoding='utf8').write(s);print('->',os.path.abspath(f),"\nGarde `people`, STYLE et les lieux. Mettre à jour LINES, MP3, cuts, END, TENUES, les raccords, les plans, music et sound.")
 def assembler(o,ds):
     import numpy as np,tempfile;from engine import sound as S;V=[]
     for d in ds:
@@ -150,47 +161,72 @@ def controle(d):
     import re,numpy as np,cv2;sp=load(d);from engine import sound as S;v=sorted(glob.glob('*-4k.mp4')+glob.glob('*-1080p.mp4')+glob.glob('*p.mp4'),key=os.path.getmtime)[-1];x=subprocess.run([S.ff(),'-hide_banner','-i',v,'-af','ebur128=peak=true','-vf','blackdetect=d=0.4,freezedetect=n=0.0008:d=1.6','-f','null','-'],capture_output=True,text=True).stderr;I=re.findall(r'I:\s+(-?[\d.]+) LUFS',x)[-1];P=re.findall(r'Peak:\s+(-?[\d.]+) dBFS',x);print('fichier :',v);print('volume :',I,'LUFS (bon : -16 à -14) | crête :',P[-1] if P else '?','dBFS (bon : sous -1)')
     print('durée :',re.search(r'Duration: ([\d:.]+)',x).group(1),'|',re.search(r'Video: .*',x).group(0)[:90]);[print('partie noire :',q) for q in re.findall(r'black_start:.*',x)];[print('partie figée :',q) for q in re.findall(r'freeze_(?:start|duration): [\d.]+',x)];c=[0]+[b for _,b in sp.Histoire.cuts];L=np.diff(c);print(f'plans : {len(L)} | plan médian {np.median(L):.2f} s | plus long {L.max():.2f} s')
     try:      # rythme mesure sur l'image, compare au format
-        cap=cv2.VideoCapture(v);F=[]
+        cap=cv2.VideoCapture(v);diffs=[];precedente=None
         while 1:
             ok,im=cap.read()
             if not ok:break
-            F.append(cv2.resize(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(160,90),interpolation=cv2.INTER_AREA).astype('f4'))
-        fps=cap.get(5) or 30;D=np.array([np.abs(b-a).mean() for a,b in zip(F,F[1:])])*fps/25;K=np.round(np.array(c[1:-1])*fps).astype(int);g=np.ones(len(D),bool);[g.__setitem__(slice(max(0,k-3),k+3),False) for k in K];z=np.median(D[g]);w=sum(q[0] is not None for q in json.load(open('voix.json')).get('words',[]))/max(1,c[-1])*60 if os.path.exists('voix.json') else 0
-        print(f'rythme : mouvement {z:.1f} (bon : 1.0 à 2.7) | plan médian {np.median(L):.2f} s (bon : 1.2 à 2.0) | voix {w:.0f} mots/min (bon : 200 à 230)')
+            courante=cv2.resize(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(160,90),interpolation=cv2.INTER_AREA).astype('f4')
+            if precedente is not None:
+                diffs.append(float(np.abs(courante-precedente).mean()))
+            precedente=courante
+        fps=cap.get(5) or 30;cap.release();D=np.array(diffs)*fps/25;K=np.round(np.array(c[1:-1])*fps).astype(int);g=np.ones(len(D),bool);[g.__setitem__(slice(max(0,k-3),k+3),False) for k in K];z=np.median(D[g]);w=sum(q[0] is not None for q in json.load(open('voix.json')).get('words',[]))/max(1,c[-1])*60 if os.path.exists('voix.json') else 0
+        print(f'rythme : mouvement {z:.1f} (bon : 1.0 à 2.7) | plan médian {np.median(L):.2f} s (bon : 1.2 à 2.0) | voix {w:.0f} mots/min sur la vidéo entière (200 à 230 pour les passages vifs)')
         if z>2.7:print('  TROP AGITÉ : ralentis la caméra (avance=.06) et fais tenir les poses (gestes).')
-        if z<1.0:print('  TROP FIXE : ajoute un geste ou un changement de regard par plan.')
+        if z<1.0:print('  Peu de mouvement. Vérifier les tenues voulues, puis le regard et le jeu des autres plans.')
     except Exception as e:print('rythme : non mesuré',e)
     if os.path.exists('stems.json'):print('niveaux :',open('stems.json').read())
 def miniature(d,t,texte='',jaune='',cote='gauche'):
-    m=load(d);F=m.Histoire();import cv2,cairo;im=F.miniature(3840,2160) if hasattr(F,'miniature') else F.frame(int(t*30),3840,2160);im=cv2.resize(im,(1280,720),interpolation=cv2.INTER_AREA);sf=cairo.ImageSurface(cairo.FORMAT_ARGB32,1280,720);c=cairo.Context(sf);c.select_font_face('Fira Sans' if 'Fira' in subprocess.run('fc-list',shell=True,capture_output=True,text=True).stdout else 'sans-serif',0,1);mots=texte.upper().split();z=132
+    m=load(d);F=m.Histoire();import cv2;from engine.dessin import cairo;im=F.miniature(3840,2160) if hasattr(F,'miniature') else F.frame(int(t*30),3840,2160);im=cv2.resize(im,(1280,720),interpolation=cv2.INTER_AREA);sf=cairo.ImageSurface(cairo.FORMAT_ARGB32,1280,720);c=cairo.Context(sf);c.select_font_face('Fira Sans' if 'Fira' in (subprocess.run(['fc-list'],capture_output=True,text=True).stdout if shutil.which('fc-list') else '') else 'sans-serif',0,1);mots=texte.upper().split();z=132
     def lignes():
         L=[];c.set_font_size(z)
         for w in mots:
-            if L and c.text_extents(L[-1]+' '+w).x_advance<=560:L[-1]+=' '+w
+            if L and c.text_extents(L[-1]+' '+w)[4]<=560:L[-1]+=' '+w
             else:L.append(w)
         return L
     if mots:
         L=lignes()
-        while z>60 and (len(L)>4 or any(c.text_extents(l).x_advance>560 for l in L)):z-=4;L=lignes()
+        while z>60 and (len(L)>4 or any(c.text_extents(l)[4]>560 for l in L)):z-=4;L=lignes()
         lh=z*(1.2 if any(q in 'ÀÂÉÈÊËÎÏÔÙÛÜ' for l in L[1:] for q in l) else 1.04);c.set_line_join(cairo.LINE_JOIN_ROUND)
         for passe in(0,1):
             for i,l in enumerate(L):
-                x=64 if cote!='droite' else 1216-c.text_extents(l).x_advance;y=64+lh*i+z*.82
+                x=64 if cote!='droite' else 1216-c.text_extents(l)[4];y=64+lh*i+z*.82
                 if not passe:c.move_to(x,y);c.text_path(l);c.set_source_rgb(.07,.04,.13);c.set_line_width(z*.24);c.stroke();continue
-                for w in l.split(' '):c.move_to(x,y);c.set_source_rgb(*((1,.82,.12) if jaune and jaune.upper() in w else (1,1,1)));c.show_text(w);x+=c.text_extents(w+' ').x_advance
+                for w in l.split(' '):c.move_to(x,y);c.set_source_rgb(*((1,.82,.12) if jaune and jaune.upper() in w else (1,1,1)));c.show_text(w);x+=c.text_extents(w+' ')[4]
     sf.flush();a=np_(sf);k=a[...,3:]/255.;im=(im*(1-k)+a[...,2::-1]).clip(0,255).astype('uint8');cv2.imwrite('miniature.jpg',im[:,:,::-1],[1,93]);print('->',os.path.abspath('miniature.jpg'))
 def np_(sf):import numpy as np;return np.ndarray((sf.get_height(),sf.get_width(),4),np.uint8,sf.get_data()).astype('f4')
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a or a[0] in('-h','--help'):print(__doc__);sys.exit()
     c=a[0]
-    if c=='installer':sys.exit(setup() or 0)
+    if c in ('bilan','arc'):
+        from engine.continuite import arc, verifier_parties
+        if len(a)<2 or (c=='arc' and len(a)!=2):
+            sys.exit('Préciser un scénario JSON ou les dossiers des parties.')
+        if c=='arc':
+            sys.exit(arc(a[1]))
+        dossiers = [os.path.abspath(q) for q in a[1:]]
+        sys.exit(verifier_parties([(q, load(q)) for q in dossiers]).afficher())
+    if c=='installer':
+        sys.exit(setup() or 0)
     if c=='_w':n,rs=worker((a[1],int(a[2]),int(a[3]),int(a[4]),int(a[5]),a[6],float(a[7])));sys.exit(0)
     if c=='nettoyer':sys.exit(subprocess.run([sys.executable,os.path.join(HERE,'nettoyer_voix.py'),*a[1:]]).returncode)
     if c=='suite':sys.exit(suite(a[1],a[2]) or 0)
     if c=='assembler':sys.exit(assembler(a[1],a[2:]))
+    if len(a)<2:
+        sys.exit('Indiquer le dossier du projet.')
     d=a[1]
-    if c=='nouveau':os.makedirs(d,exist_ok=True);f=os.path.join(d,'film.py');os.path.exists(f) or shutil.copy(os.path.join(HERE,'..','exemples','menteur','film.py'),f);print('->',os.path.abspath(f));sys.exit()
+    if c=='nouveau':
+        modele=opt('--modele','menteur')
+        if modele not in ('menteur','pas-touche','patron','choc'):
+            sys.exit('Modèle inconnu. Choisir menteur, pas-touche, patron ou choc.')
+        os.makedirs(d,exist_ok=True)
+        for nom in ('film.py','arc.json'):
+            source=os.path.join(HERE,'..','exemples',modele,nom)
+            dest=os.path.join(d,nom)
+            if os.path.isfile(source) and not os.path.exists(dest):
+                shutil.copy(source,dest)
+                print('->',os.path.abspath(dest))
+        sys.exit()
     if c=='image':image(d,[float(x) for x in a[2:] if not x.startswith('-')])
     elif c=='bande':bande(d,a[2])
     elif c=='miniature':miniature(d,float(a[2]),*a[3:6])

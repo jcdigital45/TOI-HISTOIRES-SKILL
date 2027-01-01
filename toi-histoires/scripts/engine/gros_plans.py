@@ -1,6 +1,7 @@
 """Très gros plans dessinés, dans le vrai lieu rendu flou : une montre en or, un téléphone, une carte. Une main, un objet, une seule information.
 Chaque appel rend une image finie : return s.montre('salon','toi',t,T,W,H,texte='10')"""
-import math,cairo,numpy as np,cv2
+import math,numpy as np,cv2
+from .dessin import cairo
 from .toon import Pen,draw_hand,hx,lt,dk,mixc,INK
 from .moves import E3,out,back
 from . import fx as FX
@@ -13,13 +14,13 @@ def metal(x0,y0,x1,y1):
     g=cairo.LinearGradient(x0,y0,x1,y1);[g.add_color_stop_rgb(q,*v) for q,v in((0,OR2),(.22,OR),(.45,OR3),(.60,OR),(.78,OR2),(1,OR3))];return g
 def mot(c,t,x,y,T,col,gras=1,larg=None,cale='c'):
     c.select_font_face('sans-serif',0,gras);c.set_font_size(T);e=c.text_extents(t)
-    if larg and e.x_advance>larg:T*=larg/e.x_advance;c.set_font_size(T);e=c.text_extents(t)
-    c.move_to(x-(e.x_advance/2 if cale=='c' else 0),y+T*.36);c.set_source_rgb(*col);c.show_text(t);return T
+    if larg and e[4]>larg:T*=larg/e[4];c.set_font_size(T);e=c.text_extents(t)
+    c.move_to(x-(e[4]/2 if cale=='c' else 0),y+T*.36);c.set_source_rgb(*col);c.show_text(t);return T
 def coupe(c,t,T,larg):
     c.select_font_face('sans-serif',0,1);c.set_font_size(T);L=[''];
     for w in t.split():
         q=(L[-1]+' '+w).strip()
-        if c.text_extents(q).x_advance>larg and L[-1]:L.append(w)
+        if c.text_extents(q)[4]>larg and L[-1]:L.append(w)
         else:L[-1]=q
     return L
 class GrosPlans:
@@ -86,7 +87,7 @@ class GrosPlans:
         if bouton is None:
             c.rectangle(X,Y,w,196);c.set_source_rgb(*NUIT);c.fill();mot(c,heure,X+120,Y+66,30,(1,1,1));c.new_path();c.arc(X+122,Y+136,38,0,7);c.set_source(metal(X+84,Y+98,X+160,Y+174));c.fill();mot(c,(contact or '?')[0],X+122,Y+136,46,NUIT);mot(c,contact,X+182,Y+136,46,CREME,larg=w-270,cale='g');y=Y+250
             for t0,de,tx in messages:
-                L=coupe(c,tx,50,w-190);bw=max(c.text_extents(q).x_advance for q in L)+64;bh=len(L)*62+40
+                L=coupe(c,tx,50,w-190);bw=max(c.text_extents(q)[4] for q in L)+64;bh=len(L)*62+40
                 if t<t0:
                     if t>t0-.45:rr(c,X+62,y,150,84,40);c.set_source_rgb(1,1,1);c.fill();[(c.arc(X+100+i*36,y+42-7*math.sin((t-t0)*14+i),10,0,7),c.set_source_rgb(.6,.6,.68),c.fill()) for i in range(3)]
                     break

@@ -1,8 +1,8 @@
 # Problèmes
 | Ce qui arrive | Quoi faire |
 |---|---|
-| pip n'installe pas | Réessaie une fois. Sinon dis en une ligne que cette conversation n'a pas accès aux paquets et propose-en une avec le code et le réseau activés |
-| « Compilateur C absent » | `installer` essaie `ziglang` ; relance-le et lis ce qui manque |
+| pip n'installe pas | Vérifier le message exact. Utiliser un environnement virtuel dédié et conserver les protections de Python. Si le réseau manque, continuer avec le scénario et le contrôle arc. |
+| « Compilateur C absent » | Utiliser un compilateur C disponible dans le projet. Signaler un éventuel blocage de rendu. |
 | La voix de brouillon ne se télécharge pas | Demande un MP3 ; tout le reste marche |
 | Le modèle de calage ne se télécharge pas | `voix` se cale sur les silences, moins précis avec une voix serrée : compare les temps au texte et corrige `cuts` |
 | `rendu` lent ou coupé | Relance la même commande, il continue. N'efface pas le dossier `frames...` entre-temps |

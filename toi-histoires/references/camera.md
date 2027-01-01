@@ -62,7 +62,7 @@ L'image clignote un court instant : jamais deux chocs à la suite, et pas dans u
 - Avant un grand geste, un petit dans l'autre sens (0.1 à 0.2 s) ; puis vite ; puis `bounce` ou `back` pour se poser.
 - La tête d'abord, le corps ensuite. Phase différente pour chacun : `debout(t,s)`, `blink(t+2.4)`.
 - Grandir ou apparaître : `1+.3*bounce(t-t0,3,7)*(t>t0)` avec `FX.pop` et le son `pop-1` au même instant.
-- Marche 1,3 m/s avec `marche(t*.95)` ; course 4 m/s avec `course(t*2.)`. Déplace la position à la même vitesse.
+- Calculer la pose et la position ensemble avec `q, pos = trajet(s.T['toi'], s.now*1.12, origine, cap)`. Pour la course, ajouter `rapide=True`. Conserver la même phase à travers les coupes et laisser chaque pied d’appui au même endroit sur le dallage.
 
 ## Transitions
 Coupes franches presque toujours. Panoramique filé entre deux lieux. `FX.flash` ou noir de 0.1 s seulement sur un vrai choc. Fondu seulement pour le temps qui passe ou un souvenir.
